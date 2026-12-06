@@ -174,6 +174,8 @@ export class Transport {
       for (const [key, value] of Object.entries(headers)) metadata.set(key, value);
       if (flags.waitForReady) metadata.setOptions({ waitForReady: true });
       this.assertOpen();
+      // An abort during the awaits above: watch() would add a listener to an already aborted signal.
+      options.signal?.throwIfAborted();
       const client = this.#options.channels.get(address, kind);
       return new Call(
         client,

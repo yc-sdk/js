@@ -262,6 +262,36 @@ test('an aborted signal rejects with signal.reason, unwrapped', async (t) => {
   );
 });
 
+test('an abort while the token is being fetched stops the call', async (t) => {
+  let calls = 0;
+  const server = await echoServer(t, () => {
+    calls++;
+  });
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  // A provider that ignores the signal.
+  const transport = testTransport(server, {
+    credentials: { getToken: () => gate.then(() => 'late-token') },
+  });
+  t.after(() => transport.close());
+  const ac = new AbortController();
+  const reason = new Error('stop');
+  const pending = transport.unary(
+    { ...ECHO, route: { address: server.address } },
+    echo,
+    {},
+    { signal: ac.signal },
+  );
+  await setTimeout(50);
+  ac.abort(reason);
+  release();
+  await assert.rejects(pending, (err) => err === reason);
+  await setTimeout(100);
+  assert.equal(calls, 0);
+});
+
 test('a server error is a YcApiError with details, ids and the trace id', async (t) => {
   const info = ErrorInfo.fromPartial({ reason: 'QUOTA_EXCEEDED', domain: 'test' });
   const trailers = (traceId?: string) => {
