@@ -11,13 +11,33 @@ export interface TlsConfig {
 /** Unary calls retry through the service config; streaming channels have retries off (spec §7.1). */
 export type ChannelKind = 'unary' | 'stream';
 
+/** Channel options the SDK sets itself; `channelOptions` must not contain them. */
+const RESERVED_CHANNEL_OPTIONS = [
+  'grpc.service_config',
+  'grpc.service_config_disable_resolution',
+  'grpc.enable_retries',
+  'grpc-node.retry_max_attempts_limit',
+];
+
 /** One unary and one streaming channel per address, shared by every client of a `YcSdk`. */
 export class Channels {
   readonly #clients = new Map<string, Client>();
   readonly #credentials: ChannelCredentials;
   readonly #options: Record<ChannelKind, ChannelOptions>;
 
-  constructor(tls: TlsConfig, serviceConfig: ServiceConfig, maxAttempts: number) {
+  constructor(
+    tls: TlsConfig,
+    serviceConfig: ServiceConfig,
+    maxAttempts: number,
+    channelOptions: Record<string, string | number> = {},
+  ) {
+    for (const key of RESERVED_CHANNEL_OPTIONS) {
+      if (Object.hasOwn(channelOptions, key)) {
+        throw new YcError(
+          `channelOptions: "${key}" is set by the SDK; configure retries with YcSdkConfig.retry`,
+        );
+      }
+    }
     try {
       this.#credentials = credentials.createSsl(
         tls.rootCerts ?? null,
@@ -28,7 +48,7 @@ export class Channels {
       throw new YcError(`invalid tls config: ${String(err)}`, { cause: err });
     }
     // No service config from DNS TXT records: it would replace the retry policy below.
-    const common = { 'grpc.service_config_disable_resolution': 1 };
+    const common = { ...channelOptions, 'grpc.service_config_disable_resolution': 1 };
     this.#options = {
       unary: {
         ...common,

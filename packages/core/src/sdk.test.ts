@@ -2,8 +2,15 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { type TestContext, test } from 'node:test';
-import type { ServerUnaryCall } from '@grpc/grpc-js';
-import { type ServiceDefinition, serviceAccountKey, YcClient, YcError, YcSdk } from '@yc-sdk/core';
+import type { ServerUnaryCall, ServerWritableStream } from '@grpc/grpc-js';
+import {
+  type ServiceDefinition,
+  serviceAccountKey,
+  YcApiError,
+  YcClient,
+  YcError,
+  YcSdk,
+} from '@yc-sdk/core';
 import type { ApiEndpoint } from './gen/endpoint/api_endpoint.js';
 import { IamTokenServiceDefinition } from './gen/iam/v1/iam_token_service.js';
 import { certs, EchoClient, EchoService, startServer, testSdk, unary } from './testing/server.js';
@@ -124,4 +131,45 @@ test('serviceAccountKey: the JWT goes to IamTokenService.Create, the IAM token t
   assert.equal(exchanges.length, 1);
   assert.equal(exchanges[0].authorization, undefined);
   assert.equal(exchanges[0].jwt.split('.').length, 3);
+});
+
+test('channelOptions reach the unary and the streaming channels', async (t) => {
+  const server = await startServer([
+    [
+      EchoService,
+      {
+        unary: unary((req: ApiEndpoint) => req),
+        serverStream: (call: ServerWritableStream<ApiEndpoint, ApiEndpoint>) => {
+          call.write(call.request);
+          call.end();
+        },
+      },
+    ],
+  ]);
+  t.after(() => server.close());
+  // The grpc-js default is 4 MiB; 16 bytes let a short echo through and stop a long one.
+  const sdk = testSdk(server, { channelOptions: { 'grpc.max_receive_message_length': 16 } });
+  t.after(() => sdk.close());
+  const client = new EchoClient(sdk);
+  const tooLarge = (err: unknown) =>
+    err instanceof YcApiError && err.codeName === 'RESOURCE_EXHAUSTED';
+  const long = 'x'.repeat(64);
+
+  assert.equal((await client.echo({ id: 'short' })).id, 'short');
+  await assert.rejects(client.echo({ id: long }), tooLarge);
+  await assert.rejects(client.serverEcho({ id: long })[Symbol.asyncIterator]().next(), tooLarge);
+});
+
+test('channelOptions must not set what the SDK sets', () => {
+  for (const key of [
+    'grpc.service_config',
+    'grpc.service_config_disable_resolution',
+    'grpc.enable_retries',
+    'grpc-node.retry_max_attempts_limit',
+  ]) {
+    assert.throws(
+      () => new YcSdk({ channelOptions: { [key]: 1 } }),
+      (err) => err instanceof YcError && err.message.includes(key),
+    );
+  }
 });

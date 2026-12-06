@@ -22,6 +22,12 @@ export interface YcSdkConfig {
   };
   /** Custom root certificates and/or mTLS; applies to every channel. */
   tls?: { rootCerts?: Buffer; privateKey?: Buffer; certChain?: Buffer };
+  /**
+   * grpc-js options for every channel, e.g. `'grpc.max_receive_message_length'` (grpc-js default:
+   * 4 MiB) or `'grpc.keepalive_time_ms'`. Options the SDK sets itself (service config, retries)
+   * throw `YcError`.
+   */
+  channelOptions?: Record<string, string | number>;
   /** Added to every call; keys are lower-cased, `authorization` is ignored. */
   headers?: Record<string, string>;
   retry?: RetryConfig;
@@ -85,7 +91,12 @@ export class YcSdk {
       },
     });
     const transport: Transport = new Transport({
-      channels: new Channels(config.tls ?? {}, retry.config, retry.maxAttempts),
+      channels: new Channels(
+        config.tls ?? {},
+        retry.config,
+        retry.maxAttempts,
+        config.channelOptions,
+      ),
       resolver,
       credentials,
       headers,
