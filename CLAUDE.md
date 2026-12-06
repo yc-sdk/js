@@ -52,5 +52,7 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   `*_service.js` module (for `*ServiceDefinition`), never a gen barrel or a `*.client.ts`.
 - `files` in every package is `["dist", "!dist/**/*.test.*", "NOTICE"]`: npm does not ship
   `NOTICE` on its own, and tests must stay out of the tarball.
+- `@yc-sdk/core` keeps its test helpers (fake gRPC server, OpenTelemetry stubs) in `src/testing/`;
+  its `files` also has `"!dist/testing"`, so they stay out of the tarball.
 - Runtime dependencies are limited by spec §8.1; do not add others.
 - Commit messages follow Conventional Commits.
