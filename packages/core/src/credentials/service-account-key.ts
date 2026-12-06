@@ -47,7 +47,8 @@ function parse(pathOrKey: string | ServiceAccountKey): Key {
       const looksLikeKey = /[{\n]/.test(pathOrKey);
       throw new YcCredentialsError(
         `cannot read the service account key file${looksLikeKey ? '' : ` ${pathOrKey}`}`,
-        { cause: err },
+        // No cause for key content: Node's error quotes the whole string.
+        looksLikeKey ? undefined : { cause: err },
       );
     }
     try {

@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { inspect } from 'node:util';
 import { serviceAccountKey, YcCredentialsError } from '@yc-sdk/core';
 import { noopLogger } from '../logger.js';
 import { bindCredentials } from './provider.js';
@@ -74,6 +75,18 @@ test('an invalid key fails right away', () => {
       (err) => err instanceof YcCredentialsError && message.test(err.message),
     );
   }
+});
+
+test('key content passed as a string is not echoed, not even in the cause', () => {
+  assert.throws(
+    () => serviceAccountKey('{"private_key":"SECRET-KEY-MATERIAL"}'),
+    (err) => {
+      assert.ok(err instanceof YcCredentialsError);
+      assert.ok(!err.message.includes('SECRET-KEY-MATERIAL'));
+      assert.ok(!inspect(err).includes('SECRET-KEY-MATERIAL'));
+      return true;
+    },
+  );
 });
 
 test('outside YcSdk getToken rejects', async () => {
