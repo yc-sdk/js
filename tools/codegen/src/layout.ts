@@ -73,6 +73,8 @@ export function rewriteImports(
   return src.replace(
     /^(import (?:[^;"]*? from )?)"([^"]+)";$/gm,
     (_, head: string, spec: string) => {
+      if (/\bas\b/.test(head))
+        throw new Error(`${file}: aliased import in ts-proto output: ${head.trim()}`);
       let to: string;
       if (spec === '@bufbuild/protobuf/wire') {
         to = from.pkg === 'core' ? spec : '@yc-sdk/core/wire';

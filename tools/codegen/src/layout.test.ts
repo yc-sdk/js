@@ -166,6 +166,14 @@ test('rewriteImports covers every row of §3.3', () => {
   );
 });
 
+test('rewriteImports throws on an aliased import', () => {
+  const src = 'import { Status as Status1 } from "./y.js";';
+  assert.throws(
+    () => rewriteImports(src, 'yandex/cloud/a/v1/x.proto', () => r('a', 'v1', 'y')),
+    /x\.proto: aliased import/,
+  );
+});
+
 function r(pkg: string, subpath: string, base: string): Route {
   return { pkg, subpath, base };
 }

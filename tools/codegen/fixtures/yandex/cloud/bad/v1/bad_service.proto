@@ -12,6 +12,11 @@ service BadService {
       response: "NoSuchType"
     };
   }
+  rpc NoResponse(Item) returns (yandex.cloud.operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      metadata: "Item"
+    };
+  }
   rpc List(ListItemsRequest) returns (ListItemsResponse);
 }
 

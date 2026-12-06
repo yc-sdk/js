@@ -41,6 +41,8 @@ try {
   };
   const required = registry.getExtension('yandex.cloud.required');
   const annotation = registry.getExtension('yandex.cloud.api.operation');
+  if (!required || !annotation)
+    throw new Error('yandex.cloud.required or yandex.cloud.api.operation extension not found');
 
   // Sources: ts-proto output + Input, clients, barrels (design §2.2 step 4).
   const out = new Map<string, string>();

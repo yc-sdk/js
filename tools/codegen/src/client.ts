@@ -45,6 +45,11 @@ export function operationTypes(
   };
   const pkg = method.parent.file.proto.package;
   const types: OperationTypes = {};
+  if (!response) {
+    throw new Error(
+      `${method.parent.typeName}.${method.name}: operation annotation has no response`,
+    );
+  }
   if (metadata) types.metadata = resolveMessage(registry, pkg, metadata, method);
   if (response) types.response = resolveMessage(registry, pkg, response, method);
   if (types.response?.typeName === 'google.protobuf.Empty') delete types.response;

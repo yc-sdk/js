@@ -42,6 +42,14 @@ test('operationTypes: unknown type throws', () => {
   );
 });
 
+test('operationTypes: annotation without response throws', () => {
+  assert.throws(
+    () =>
+      operationTypes(method('yandex.cloud.bad.v1.BadService', 'NoResponse'), annotation, registry),
+    /BadService\.NoResponse: operation annotation has no response/,
+  );
+});
+
 test('pageItems: paginated methods and the negatives', () => {
   assert.equal(pageItems(widget('List'))?.name, 'widgets');
   assert.equal(pageItems(widget('ListThings'))?.name, 'things'); // int32 page_size; a map is not a list
