@@ -135,6 +135,25 @@ test('buildEndpointData: an unreachable service without a working rule stays out
   assert.deepEqual(d, { map: {}, snapshot: {}, addresses: new Map(), unresolved: [] });
 });
 
+test('buildEndpointData: a dead rule stays in the map if the service would fall through', () => {
+  const d = buildEndpointData(
+    ['yandex.cloud.compute.v1.InstanceService', 'yandex.cloud.compute.v1alpha.DiskService'],
+    {
+      map: { 'yandex.cloud.compute': 'compute', 'yandex.cloud.compute.v1alpha': 'gone' },
+      snapshot: { compute: 'compute.api:443' },
+    },
+    { prefixes: {}, unreachable: { 'yandex.cloud.compute.v1alpha': 'closed' } },
+  );
+  // Without the dead rule, the runtime prefix walk would send DiskService to compute.
+  assert.deepEqual(d.map, {
+    'yandex.cloud.compute': 'compute',
+    'yandex.cloud.compute.v1alpha': 'gone',
+  });
+  assert.deepEqual(d.snapshot, { compute: 'compute.api:443' });
+  assert.equal(d.addresses.has('yandex.cloud.compute.v1alpha.DiskService'), false);
+  assert.deepEqual(d.unresolved, []);
+});
+
 test('emitEndpointData: the core runtime format, deterministic', () => {
   const src = emitEndpointData({
     map: { 'yandex.cloud.compute': 'compute', 'speechkit.tts.v3': 'tts.api:443' },

@@ -19,9 +19,9 @@ export interface Overrides {
 
 /** The result of resolving every service (design §5). */
 export interface EndpointData {
-  /** Only the rules some resolved service matched. */
+  /** The rules some resolved service matched, plus dead rules that block a runtime fall-through. */
   map: PrefixMap;
-  /** Only the ids `map` refers to. */
+  /** Only the ids `map` refers to; a dead rule's id is absent. */
   snapshot: Record<string, string>;
   /** Service full name → 'host:port', for every service that resolves. */
   addresses: Map<string, string>;
@@ -93,6 +93,7 @@ function lookup(service: string, map: PrefixMap): { prefix: string; value: strin
 /** Resolves every service through overrides, the harvested map and the snapshot (design §5). */
 export function buildEndpointData(services: string[], h: Harvested, o: Overrides): EndpointData {
   const data: EndpointData = { map: {}, snapshot: {}, addresses: new Map(), unresolved: [] };
+  const dead: { service: string; prefix: string; value: string }[] = [];
   for (const service of services) {
     if (service.startsWith(DISCOVERY_PACKAGE)) continue;
     // An override wins over any go rule, however deep. The folded map keeps runtime prefix-walk
@@ -108,8 +109,11 @@ export function buildEndpointData(services: string[], h: Harvested, o: Overrides
     } else if (walk(service, o.unreachable) === undefined) {
       const reason = rule ? `id "${rule.value}" is not in snapshot` : 'no rule';
       data.unresolved.push({ service, reason });
-    }
+    } else if (rule) dead.push({ service, ...rule });
   }
+  // An unreachable service with a dead rule must not fall through to a shallower emitted rule at
+  // runtime: keep its rule, so its calls fail on the missing id instead of going to another service.
+  for (const d of dead) if (walk(d.service, data.map) !== undefined) data.map[d.prefix] = d.value;
   data.map = sortKeys(data.map);
   data.snapshot = sortKeys(data.snapshot);
   return data;
