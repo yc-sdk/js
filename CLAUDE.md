@@ -48,8 +48,8 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   committed. Never edit them by hand: change the generator, run `npm run generate`, commit both. A
   new folder in `cloudapi/yandex/cloud/` becomes a package with no manual steps.
 - Core's runtime modules must not statically import generated clients
-  (`packages/core/src/gen/**/*.client.ts`): they extend `YcClient`, so that is an ESM cycle. Use the
-  `*ServiceDefinition` objects instead.
+  (`packages/core/src/gen/**/*.client.ts`): they extend `YcClient`, so that is an ESM cycle. Import the
+  `*_service.js` module (for `*ServiceDefinition`), never a gen barrel or a `*.client.ts`.
 - `files` in every package is `["dist", "!dist/**/*.test.*", "NOTICE"]`: npm does not ship
   `NOTICE` on its own, and tests must stay out of the tarball.
 - Runtime dependencies are limited by spec §8.1; do not add others.
