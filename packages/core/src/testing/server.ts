@@ -9,13 +9,20 @@ import {
 } from '@grpc/grpc-js';
 import { normalizeHeaders, Transport } from '../call.js';
 import { Channels, type TlsConfig } from '../channels.js';
-import type { DeepPartial, MethodDefinition, ServiceDefinition } from '../client.js';
+import {
+  type CallOptions,
+  type DeepPartial,
+  type MethodDefinition,
+  type ServiceDefinition,
+  YcClient,
+} from '../client.js';
 import { iamToken } from '../credentials/iam-token.js';
 import type { CredentialsProvider } from '../credentials/provider.js';
 import { Resolver } from '../endpoints.js';
 import { ApiEndpoint } from '../gen/endpoint/api_endpoint.js';
 import { noopLogger } from '../logger.js';
 import { type RetryConfig, serviceConfig } from '../retry.js';
+import { YcSdk, type YcSdkConfig } from '../sdk.js';
 import type { Tracing } from '../tracing.js';
 
 const fixture = (name: string) =>
@@ -139,4 +146,52 @@ export function testTransport(
     headers: normalizeHeaders(options.headers),
     tracing: options.tracing,
   });
+}
+
+/** A `YcSdk` with a static token and the test CA; `test.*` and `yandex.cloud.*` go to `server`. */
+export function testSdk(server: TestServer, config: YcSdkConfig = {}): YcSdk {
+  return new YcSdk({
+    credentials: iamToken('test-token'),
+    tls: { rootCerts: certs.ca },
+    pollIntervalMs: 1,
+    ...config,
+    endpoints: {
+      discoveryUrl: server.address,
+      ...config.endpoints,
+      overrides: {
+        test: server.address,
+        'yandex.cloud': server.address,
+        ...config.endpoints?.overrides,
+      },
+    },
+  });
+}
+
+/** A client of `test.Echo`, shaped like a generated one. */
+export class EchoClient extends YcClient {
+  constructor(sdk: YcSdk) {
+    super(sdk, EchoService);
+  }
+
+  echo(request: DeepPartial<ApiEndpoint>, options?: CallOptions): Promise<ApiEndpoint> {
+    return this.unary(EchoService.methods.unary, request, options);
+  }
+
+  serverEcho(request: DeepPartial<ApiEndpoint>, options?: CallOptions): AsyncIterable<ApiEndpoint> {
+    return this.serverStream(EchoService.methods.serverStream, request, options);
+  }
+
+  clientEcho(
+    requests: AsyncIterable<DeepPartial<ApiEndpoint>>,
+    options?: CallOptions,
+  ): Promise<ApiEndpoint> {
+    return this.clientStream(EchoService.methods.clientStream, requests, options);
+  }
+
+  bidiEcho(
+    requests: AsyncIterable<DeepPartial<ApiEndpoint>>,
+    options?: CallOptions,
+  ): AsyncIterable<ApiEndpoint> {
+    return this.bidiStream(EchoService.methods.bidiStream, requests, options);
+  }
 }

@@ -1,7 +1,12 @@
 import type { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
-import { YcError } from './errors.js';
-import type { Any } from './gen/google/protobuf/index.js';
-import type { Operation } from './gen/operation/index.js';
+import type { Target } from './call.js';
+import type { Route } from './endpoints.js';
+import type { Any } from './gen/google/protobuf/any.js';
+import type { Operation } from './gen/operation/operation.js';
+import { OperationHandle, type OperationTypes } from './operation.js';
+import { type ListCall, paginate, resolveIdBy } from './paginate.js';
+import { kRuntime, type Runtime, type YcSdk } from './sdk.js';
+import { bidiStream, clientStream, serverStream } from './streams.js';
 
 /** Per-call options (spec §4.2). */
 export interface CallOptions {
@@ -67,55 +72,54 @@ export interface YcOperation<M, R> {
   cancel(options?: CallOptions): Promise<YcOperation<M, R>>;
 }
 
-/** SDK entry point. Stub: configuration, `close()` and disposal come with the runtime. */
-export class YcSdk {}
-
-function notImplemented(): YcError {
-  return new YcError('not implemented');
-}
-
-/** Base class of generated clients. Stub: the runtime implements these signatures as is. */
+/**
+ * Base class of generated clients. The constructor resolves the endpoint of every method in memory
+ * (spec §6.1, steps 1–2) and throws `YcError` if one does not resolve; no network.
+ */
 export abstract class YcClient {
-  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: read by the runtime (subproject 3).
-  readonly #sdk: YcSdk;
-  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: read by the runtime (subproject 3).
+  readonly #runtime: Runtime;
   readonly #service: ServiceDefinition;
+  readonly #routes = new Map<string, Route>();
 
   protected constructor(sdk: YcSdk, service: ServiceDefinition) {
-    this.#sdk = sdk;
+    this.#runtime = sdk[kRuntime];
+    this.#runtime.transport.assertOpen();
     this.#service = service;
+    for (const m of Object.values(service.methods)) {
+      this.#routes.set(m.name, this.#runtime.resolver.require(service.fullName, m.name));
+    }
   }
 
   protected unary<Req, Res>(
-    _method: MethodDefinition<Req, Res>,
-    _request: DeepPartial<Req>,
-    _options?: CallOptions,
+    method: MethodDefinition<Req, Res>,
+    request: DeepPartial<Req>,
+    options?: CallOptions,
   ): Promise<Res> {
-    throw notImplemented();
+    return this.#runtime.transport.unary(this.#target(method), method, request, options);
   }
 
   protected serverStream<Req, Res>(
-    _method: MethodDefinition<Req, Res>,
-    _request: DeepPartial<Req>,
-    _options?: CallOptions,
+    method: MethodDefinition<Req, Res>,
+    request: DeepPartial<Req>,
+    options?: CallOptions,
   ): AsyncIterable<Res> {
-    throw notImplemented();
+    return serverStream(this.#runtime.transport, this.#target(method), method, request, options);
   }
 
   protected clientStream<Req, Res>(
-    _method: MethodDefinition<Req, Res>,
-    _requests: AsyncIterable<DeepPartial<Req>>,
-    _options?: CallOptions,
+    method: MethodDefinition<Req, Res>,
+    requests: AsyncIterable<DeepPartial<Req>>,
+    options?: CallOptions,
   ): Promise<Res> {
-    throw notImplemented();
+    return clientStream(this.#runtime.transport, this.#target(method), method, requests, options);
   }
 
   protected bidiStream<Req, Res>(
-    _method: MethodDefinition<Req, Res>,
-    _requests: AsyncIterable<DeepPartial<Req>>,
-    _options?: CallOptions,
+    method: MethodDefinition<Req, Res>,
+    requests: AsyncIterable<DeepPartial<Req>>,
+    options?: CallOptions,
   ): AsyncIterable<Res> {
-    throw notImplemented();
+    return bidiStream(this.#runtime.transport, this.#target(method), method, requests, options);
   }
 
   protected operation<Req>(
@@ -129,25 +133,47 @@ export abstract class YcClient {
     options: CallOptions | undefined,
     types: { metadata?: MessageFns<M>; response?: MessageFns<R> },
   ): Promise<YcOperation<M, R>>;
-  protected operation(): Promise<YcOperation<unknown, unknown>> {
-    throw notImplemented();
+  protected async operation<Req>(
+    method: MethodDefinition<Req, Operation>,
+    request: DeepPartial<Req>,
+    options?: CallOptions,
+    types?: OperationTypes,
+  ): Promise<YcOperation<unknown, unknown>> {
+    const { transport, pollIntervalMs } = this.#runtime;
+    const operation = await transport.unary(this.#target(method), method, request, options);
+    return new OperationHandle(transport, pollIntervalMs, operation, types);
   }
 
   protected paginate<Req, Res, K extends keyof Res>(
-    _method: MethodDefinition<Req, Res>,
-    _request: DeepPartial<Req>,
-    _options: CallOptions | undefined,
-    _itemsField: K,
+    method: MethodDefinition<Req, Res>,
+    request: DeepPartial<Req>,
+    options: CallOptions | undefined,
+    itemsField: K,
   ): AsyncIterable<Res[K] extends (infer I)[] ? I : never> {
-    throw notImplemented();
+    return paginate(this.#list(method), request as object, options, itemsField);
   }
 
   protected resolveIdBy<Req, Res, K extends keyof Res>(
-    _method: MethodDefinition<Req, Res>,
-    _query: DeepPartial<Req> & { name: string },
-    _options: CallOptions | undefined,
-    _itemsField: K,
+    method: MethodDefinition<Req, Res>,
+    query: DeepPartial<Req> & { name: string },
+    options: CallOptions | undefined,
+    itemsField: K,
   ): Promise<string> {
-    throw notImplemented();
+    const path = `/${this.#service.fullName}/${method.name}`;
+    return resolveIdBy(this.#list(method), path, query, options, itemsField);
+  }
+
+  #target(method: { name: string }): Target {
+    return { service: this.#service.fullName, route: this.#routes.get(method.name) as Route };
+  }
+
+  #list<Req, Res>(method: MethodDefinition<Req, Res>): ListCall {
+    return (request, options) =>
+      this.#runtime.transport.unary(
+        this.#target(method),
+        method,
+        request as DeepPartial<Req>,
+        options,
+      ) as Promise<Record<PropertyKey, unknown>>;
   }
 }

@@ -6,7 +6,6 @@ export {
   type ServiceDefinition,
   YcClient,
   type YcOperation,
-  YcSdk,
 } from './client.js';
 export { defaultCredentials } from './credentials/default.js';
 export { iamToken } from './credentials/iam-token.js';
@@ -22,3 +21,4 @@ export {
 } from './errors.js';
 export type { Logger } from './logger.js';
 export type { GrpcStatus, RetryConfig } from './retry.js';
+export { YcSdk, type YcSdkConfig } from './sdk.js';
