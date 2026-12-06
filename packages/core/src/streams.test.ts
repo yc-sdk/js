@@ -209,3 +209,65 @@ test('client streaming: the response and server errors', async (t) => {
     (err) => err instanceof YcApiError && err.codeName === 'INVALID_ARGUMENT',
   );
 });
+
+/** A request source that yields one item, then blocks in next() until return() is called. */
+function blockingRequests(): { source: AsyncIterable<Msg>; returned: Promise<void> } {
+  const { promise: returned, resolve } = Promise.withResolvers<void>();
+  let first = true;
+  const iterator: AsyncIterator<Msg> = {
+    next: () => {
+      if (!first) return new Promise(() => {});
+      first = false;
+      return Promise.resolve({ done: false, value: { id: 'one' } });
+    },
+    return: () => {
+      resolve();
+      return Promise.resolve({ done: true, value: undefined });
+    },
+  };
+  return { source: { [Symbol.asyncIterator]: () => iterator }, returned };
+}
+
+test('bidi: a consumer break releases a request iterator blocked in next()', async (t) => {
+  const { transport, target } = await setup(t, {
+    bidiStream: (call: ServerDuplexStream<ApiEndpoint, Msg>) => {
+      call.on('data', (m: ApiEndpoint) => call.write({ id: `echo-${m.id}` }));
+    },
+  });
+  const { source, returned } = blockingRequests();
+  for await (const _ of bidiStream(transport, target, bidi, source)) break;
+  await returned;
+});
+
+test('client streaming: an early server response releases a blocked request iterator', async (t) => {
+  const { transport, target } = await setup(t, {
+    clientStream: (call: ServerReadableStream<ApiEndpoint, Msg>, callback: sendUnaryData<Msg>) => {
+      call.on('data', () => callback(null, { id: 'early' }));
+    },
+  });
+  const { source, returned } = blockingRequests();
+  assert.equal((await clientStream(transport, target, client, source)).id, 'early');
+  await returned;
+});
+
+test('bidi: a synchronous failure to create the request ends the call', async (t) => {
+  const { transport, target } = await setup(t, {});
+  const boom = new Error('boom');
+  const ended: unknown[] = [];
+  const failing = {
+    start: async (...args: Parameters<typeof transport.start>) => {
+      const call = await transport.start(...args);
+      call.client.makeBidiStreamRequest = () => {
+        throw boom;
+      };
+      const done = call.done.bind(call);
+      call.done = (error?: unknown) => {
+        ended.push(error);
+        done(error);
+      };
+      return call;
+    },
+  } as unknown as typeof transport;
+  await assert.rejects(ids(bidiStream(failing, target, bidi, messages('a'))), (e) => e === boom);
+  assert.deepEqual(ended, [boom]);
+});

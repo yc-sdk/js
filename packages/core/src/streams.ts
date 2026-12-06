@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import type { ClientReadableStream, ClientWritableStream } from '@grpc/grpc-js';
+import type { ClientDuplexStream, ClientReadableStream, ClientWritableStream } from '@grpc/grpc-js';
 import {
   type Call,
   deserialize,
@@ -82,13 +82,19 @@ export async function* bidiStream<Req, Res>(
   options: CallOptions = {},
 ): AsyncGenerator<Res> {
   const call = await transport.start(target, m, 'stream', options, USER_STREAM);
-  const stream = call.client.makeBidiStreamRequest(
-    call.path,
-    serialize(m),
-    deserialize(m),
-    call.metadata,
-    call.options,
-  );
+  let stream: ClientDuplexStream<Req, Res>;
+  try {
+    stream = call.client.makeBidiStreamRequest(
+      call.path,
+      serialize(m),
+      deserialize(m),
+      call.metadata,
+      call.options,
+    );
+  } catch (err) {
+    call.done(err);
+    throw err;
+  }
   const ended = new AbortController();
   let failure: { error: unknown } | undefined;
   // Requests are written concurrently with reading the responses.
@@ -135,22 +141,41 @@ async function* read<Res>(
   }
 }
 
-/** Writes the caller's requests with backpressure, then half-closes. Stops once the call ends. */
+/**
+ * Writes the caller's requests with backpressure, then half-closes. Stops once the call ends: a
+ * pending `next()` is abandoned and the iterator is released through `return()`.
+ */
 async function write<Req>(
   m: MethodDefinition<Req, unknown>,
   requests: AsyncIterable<DeepPartial<Req>>,
   stream: ClientWritableStream<Req>,
   ended: AbortSignal,
 ): Promise<void> {
-  for await (const request of requests) {
-    if (ended.aborted) return;
-    if (!stream.write(m.requestType.fromPartial(request))) {
-      try {
-        await once(stream, 'drain', { signal: ended });
-      } catch {
+  const iterator = requests[Symbol.asyncIterator]();
+  const stop = Symbol('ended');
+  const stopped = new Promise<typeof stop>((resolve) => {
+    if (ended.aborted) resolve(stop);
+    else ended.addEventListener('abort', () => resolve(stop), { once: true });
+  });
+  let exhausted = false;
+  try {
+    for (;;) {
+      const step = await Promise.race([iterator.next(), stopped]);
+      if (step === stop || ended.aborted) return;
+      if (step.done) {
+        exhausted = true;
+        stream.end();
         return;
       }
+      if (!stream.write(m.requestType.fromPartial(step.value))) {
+        try {
+          await once(stream, 'drain', { signal: ended });
+        } catch {
+          return;
+        }
+      }
     }
+  } finally {
+    if (!exhausted) Promise.resolve(iterator.return?.()).catch(() => {});
   }
-  if (!ended.aborted) stream.end();
 }
