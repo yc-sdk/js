@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/iot",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.0",
   "description": "Yandex Cloud SDK for Node.js: iot",
   "license": "MIT",
   "type": "module",
@@ -32,7 +32,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/core": "0.0.0",
-    "@yc-sdk/logging": "0.0.0"
+    "@yc-sdk/core": "1.0.0-rc.0",
+    "@yc-sdk/logging": "1.0.0-rc.0"
   }
 }
