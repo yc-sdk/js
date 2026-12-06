@@ -3,8 +3,8 @@
 Evergreen Yandex Cloud SDK for Node.js (`@yc-sdk/*`). The master spec is
 [docs/spec/2026-12-06-yc-sdk-1.0-design.md](docs/spec/2026-12-06-yc-sdk-1.0-design.md) (in Russian),
 the single source of requirements. Each subproject (spec §11) gets its own design and plan that
-reference it. Designs and plans live in `docs/superpowers/` and are local only (gitignored);
-`docs/spec/` holds the master spec, and that is the copy to edit.
+reference it. The whole `docs/` directory is local only (gitignored): the master spec in
+`docs/spec/` (the copy to edit) and the designs and plans in `docs/superpowers/`.
 
 ## White room (mandatory)
 
