@@ -34,6 +34,10 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
 - `npm run generate`: regenerate every package but `core`, plus `packages/core/src/gen/` and the root
   `tsconfig.json`, from `cloudapi/`, then `npm install` to link new packages. CI fails if the
   committed output differs from a fresh run
+- `npm run harvest`: the only command that goes to the network. Downloads go-sdk's endpoint map and
+  the `ApiEndpointService.List` snapshot into `tools/codegen/endpoints/harvested.json`, then probes
+  every service unauthenticated at its resolved address (`UNIMPLEMENTED` = not there). Fix failures
+  in `tools/codegen/endpoints/overrides.json` by the printed candidates, then run `npm run generate`
 - `npm run clean`: delete every package's and tool's `dist` and `tsconfig.tsbuildinfo`; run it after
   deleting or renaming source files (`tsc -b --clean` leaves outputs of deleted sources, which would
   still be tested and packed)

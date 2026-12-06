@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildImage, loadRegistry, runTsProto } from './buf.js';
+import { buildCloudapi, loadRegistry, runTsProto } from './buf.js';
 import { emitClients } from './client.js';
 import { inputBlocks } from './input.js';
 import { barrel, type Route, rewriteImports, route, srcPath } from './layout.js';
@@ -12,11 +12,7 @@ import { type Pkg, packageJson, readme, rootTsconfig, tsconfig } from './scaffol
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'yc-codegen-'));
 try {
-  const image = buildImage(
-    join(root, 'cloudapi'),
-    [{ path: '.', excludes: ['third_party'] }, { path: 'third_party/googleapis' }],
-    tmp,
-  );
+  const image = buildCloudapi(root, tmp);
   const registry = loadRegistry(image);
   const tsProto = runTsProto(image, tmp);
 

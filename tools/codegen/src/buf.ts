@@ -37,6 +37,15 @@ export function buildImage(input: string, modules: BufModule[], tmp: string): st
   return image;
 }
 
+/** Compiles `cloudapi/` (with its googleapis dependency) under the repo `root`. */
+export function buildCloudapi(root: string, tmp: string): string {
+  return buildImage(
+    join(root, 'cloudapi'),
+    [{ path: '.', excludes: ['third_party'] }, { path: 'third_party/googleapis' }],
+    tmp,
+  );
+}
+
 export function loadRegistry(image: string): FileRegistry {
   return createFileRegistry(fromBinary(FileDescriptorSetSchema, readFileSync(image)));
 }

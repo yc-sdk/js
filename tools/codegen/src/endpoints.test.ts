@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   buildEndpointData,
@@ -181,4 +182,8 @@ test('parseOverrides: lists every problem', () => {
       return true;
     },
   );
+});
+
+test('the committed overrides.json is valid', () => {
+  parseOverrides(readFileSync(new URL('../endpoints/overrides.json', import.meta.url), 'utf8'));
 });
