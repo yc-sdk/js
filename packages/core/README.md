@@ -1,17 +1,26 @@
 # @yc-sdk/core
 
 Runtime for the Yandex Cloud SDK for Node.js (`@yc-sdk/*`): `YcSdk`, credentials, transport,
-errors, and the types shared by all service packages. Work in progress, not published yet.
+errors, and the types shared by all service packages.
 
 ## Usage
 
-```ts
-import { YcSdk, serviceAccountKey } from '@yc-sdk/core';
-import { InstanceClient } from '@yc-sdk/compute/v1';
+```sh
+npm i @yc-sdk/core @yc-sdk/vpc
+```
 
-const sdk = new YcSdk({ credentials: serviceAccountKey('./key.json') });
-const instances = new InstanceClient(sdk);
-const vm = await instances.get({ instanceId: 'fhm...' }, { timeoutMs: 10_000 });
+```ts
+import { YcSdk } from '@yc-sdk/core';
+import { NetworkClient } from '@yc-sdk/vpc/v1';
+
+const folderId = process.env.YC_FOLDER_ID;
+if (!folderId) throw new Error('Set YC_FOLDER_ID');
+
+const sdk = new YcSdk(); // defaultCredentials(): YC_IAM_TOKEN, YC_SERVICE_ACCOUNT_KEY_FILE, metadata
+const networks = new NetworkClient(sdk);
+for await (const network of networks.listAll({ folderId }, { timeoutMs: 10_000 })) {
+  console.log(network.id, network.name);
+}
 await sdk.close();
 ```
 

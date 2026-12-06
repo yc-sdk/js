@@ -1,7 +1,43 @@
 # yc-sdk/js
 
 Evergreen Yandex Cloud SDK for Node.js: one npm package per service area, generated from
-[yandex-cloud/cloudapi](https://github.com/yandex-cloud/cloudapi). Work in progress, not published yet.
+[yandex-cloud/cloudapi](https://github.com/yandex-cloud/cloudapi).
+
+## Quickstart
+
+```sh
+npm i @yc-sdk/core @yc-sdk/vpc
+```
+
+```ts
+import { YcSdk } from '@yc-sdk/core';
+import { NetworkClient } from '@yc-sdk/vpc/v1';
+
+const folderId = process.env.YC_FOLDER_ID;
+if (!folderId) throw new Error('Set YC_FOLDER_ID');
+
+const sdk = new YcSdk(); // defaultCredentials(): YC_IAM_TOKEN, YC_SERVICE_ACCOUNT_KEY_FILE, metadata
+const networks = new NetworkClient(sdk);
+for await (const network of networks.listAll({ folderId }, { timeoutMs: 10_000 })) {
+  console.log(network.id, network.name);
+}
+await sdk.close();
+```
+
+Node.js >= 22.18 runs this file as is:
+
+```sh
+YC_FOLDER_ID=<folder-id> YC_SERVICE_ACCOUNT_KEY_FILE=key.json node quickstart.ts
+```
+
+Operations, `resolveId` and cleanup: [examples/operations.ts](examples/operations.ts). Credentials,
+errors, retries and tracing: the [@yc-sdk/core README](packages/core/README.md).
+
+## Versioning
+
+All packages share one version. A new minor `1.N.0` is published when cloudapi changes. As in the
+Go SDK, breaking changes that come from the protos (a removed field, a renamed method) ship in minor
+releases; pin exact versions if that matters to you.
 
 ## Development
 
