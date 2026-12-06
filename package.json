@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "tsc -b",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo",
     "test": "tsc -b && node --test \"packages/*/dist/**/*.test.js\"",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
