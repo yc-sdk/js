@@ -1,0 +1,41 @@
+name: Smoke
+
+# Live smoke (release design §5): runs the examples, installed from packed tarballs, against Yandex
+# Cloud with a service account key. Creates and deletes one VPC network in the test folder.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Never cancel a run midway: it would leave the network behind.
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: sh examples/install.sh "$RUNNER_TEMP/consumer"
+      - name: Run the examples against Yandex Cloud
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          YC_SA_KEY: ${{ secrets.YC_SA_KEY }}
+          YC_FOLDER_ID: ${{ vars.YC_FOLDER_ID }}
+        run: |
+          : "${YC_SA_KEY:?set the YC_SA_KEY repository secret}"
+          : "${YC_FOLDER_ID:?set the YC_FOLDER_ID repository variable}"
+          printf '%s' "$YC_SA_KEY" > "$RUNNER_TEMP/key.json"
+          export YC_SERVICE_ACCOUNT_KEY_FILE="$RUNNER_TEMP/key.json"
+          node quickstart.ts
+          node operations.ts
