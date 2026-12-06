@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package yandex.cloud.demo.v1;
+
+import "google/protobuf/empty.proto";
+import "yandex/cloud/api/operation.proto";
+import "yandex/cloud/demo/v1/types.proto";
+import "yandex/cloud/operation/operation.proto";
+import "yandex/cloud/validation.proto";
+
+// Manages widgets.
+// Second line with a */ inside.
+service WidgetService {
+  // Returns a widget.
+  rpc Get(GetWidgetRequest) returns (Widget);
+  rpc List(ListWidgetsRequest) returns (ListWidgetsResponse);
+  rpc ListOperations(ListWidgetsRequest) returns (ListWidgetsResponse);
+  rpc ListTwo(ListWidgetsRequest) returns (ListTwoResponse);
+  rpc ListNoToken(ListWidgetsRequest) returns (ListNoTokenResponse);
+  rpc ListThings(ListThingsRequest) returns (ListThingsResponse);
+  rpc Create(GetWidgetRequest) returns (operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      metadata: "yandex.cloud.demo.v1.WidgetMetadata"
+      response: "Widget"
+    };
+  }
+  rpc Update(GetWidgetRequest) returns (operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      metadata: "WidgetMetadata"
+      response: "google.protobuf.Empty"
+    };
+  }
+  rpc Delete(GetWidgetRequest) returns (operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      response: "Thing"
+    };
+  }
+  rpc Move(GetWidgetRequest) returns (operation.Operation);
+  rpc ListPaged(ListWidgetsRequest) returns (operation.Operation);
+  rpc Watch(ListWidgetsRequest) returns (stream ListWidgetsResponse);
+  rpc Upload(stream Widget) returns (Widget);
+  rpc Chat(stream Widget) returns (stream Widget);
+}
+
+service Recognizer {
+  rpc Recognize(Widget) returns (Widget);
+}
+
+// `List` without `filter`: no resolveId.
+service GadgetService {
+  rpc List(ListThingsRequest) returns (ListThingsResponse);
+}
+
+// `List` whose items have no `id` and `name`: no resolveId.
+service GizmoService {
+  rpc List(ListWidgetsRequest) returns (ListMetadataResponse);
+}
+
+message Widget {
+  string id = 1;
+  string name = 2;
+}
+
+message WidgetMetadata {
+  string widget_id = 1;
+}
+
+message GetWidgetRequest {
+  string widget_id = 1 [(yandex.cloud.required) = true];
+}
+
+message ListWidgetsRequest {
+  string folder_id = 1;
+  int64 page_size = 2;
+  string page_token = 3;
+  string filter = 4;
+}
+
+message ListWidgetsResponse {
+  repeated Widget widgets = 1;
+  string next_page_token = 2;
+}
+
+message ListTwoResponse {
+  repeated Widget widgets = 1;
+  repeated Widget more = 2;
+  string next_page_token = 3;
+}
+
+message ListNoTokenResponse {
+  repeated Widget widgets = 1;
+}
+
+message ListThingsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListThingsResponse {
+  repeated Thing things = 1;
+  map<string, string> labels = 2;
+  string next_page_token = 3;
+}
+
+message ListMetadataResponse {
+  repeated WidgetMetadata items = 1;
+  string next_page_token = 2;
+}

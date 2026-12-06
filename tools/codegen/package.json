@@ -1,0 +1,10 @@
+{
+  "name": "@yc-sdk/codegen",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@bufbuild/buf": "1.76.0",
+    "@bufbuild/protobuf": "2.17.0",
+    "ts-proto": "2.23.13"
+  }
+}

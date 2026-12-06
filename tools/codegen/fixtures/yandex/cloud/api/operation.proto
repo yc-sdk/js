@@ -1,0 +1,15 @@
+// Fixture: the subset of cloudapi's yandex/cloud/api/operation.proto that the generator reads.
+syntax = "proto3";
+
+package yandex.cloud.api;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.MethodOptions {
+  Operation operation = 87334;
+}
+
+message Operation {
+  string metadata = 1;
+  string response = 2;
+}

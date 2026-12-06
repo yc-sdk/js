@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package yandex.cloud.demo.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "yandex/cloud/validation.proto";
+
+message Thing {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    BIG = 1;
+  }
+  message Part {
+    string id = 1 [(required) = true];
+  }
+  string id = 1 [(yandex.cloud.required) = true];
+  string display_name = 2;
+  bool on = 3;
+  bytes blob = 4;
+  int32 count = 5;
+  double ratio = 6;
+  int64 size = 7;
+  Kind kind = 8;
+  Part part = 9 [(yandex.cloud.required) = true];
+  repeated string tags = 10 [(yandex.cloud.required) = true];
+  repeated Part parts = 11;
+  map<string, string> labels = 12 [(yandex.cloud.required) = true];
+  map<int64, Part> parts_by_size = 13;
+  map<int32, Kind> kinds = 14;
+  map<bool, string> flags = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Int64Value limit = 17;
+  google.protobuf.StringValue note = 18 [(yandex.cloud.required) = true];
+  google.protobuf.FieldMask mask = 19;
+  google.protobuf.Struct spec = 20;
+  google.protobuf.Value value = 21;
+  google.protobuf.ListValue list = 22;
+  google.protobuf.Duration ttl = 23;
+  google.protobuf.Any extra = 24;
+  repeated google.protobuf.Timestamp times = 25;
+  oneof choice {
+    string name = 26 [(yandex.cloud.required) = true];
+    Part named_part = 27;
+  }
+}
+
+// Names ts-proto rewrites.
+message Config2_8 {
+  enum Cleanup_policy {
+    CLEANUP_POLICY_UNSPECIFIED = 0;
+  }
+  Cleanup_policy policy = 1;
+  string UPPER_CASE = 2;
+  string field_1 = 3;
+}
+
+message Date {
+  Config2_8 config = 1;
+}

@@ -1,0 +1,10 @@
+// Fixture: the subset of cloudapi's yandex/cloud/validation.proto that the generator reads.
+syntax = "proto3";
+
+package yandex.cloud;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  bool required = 101501;
+}
