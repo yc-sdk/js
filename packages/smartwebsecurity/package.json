@@ -1,0 +1,53 @@
+{
+  "name": "@yc-sdk/smartwebsecurity",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: smartwebsecurity",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    },
+    "./v1/advanced_rate_limiter": {
+      "types": "./dist/v1/advanced_rate_limiter/index.d.ts",
+      "default": "./dist/v1/advanced_rate_limiter/index.js"
+    },
+    "./v1/custom_page": {
+      "types": "./dist/v1/custom_page/index.d.ts",
+      "default": "./dist/v1/custom_page/index.js"
+    },
+    "./v1/load_balancer": {
+      "types": "./dist/v1/load_balancer/index.d.ts",
+      "default": "./dist/v1/load_balancer/index.js"
+    },
+    "./v1/match_list": {
+      "types": "./dist/v1/match_list/index.d.ts",
+      "default": "./dist/v1/match_list/index.js"
+    },
+    "./v1/waf": {
+      "types": "./dist/v1/waf/index.d.ts",
+      "default": "./dist/v1/waf/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/smartwebsecurity"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

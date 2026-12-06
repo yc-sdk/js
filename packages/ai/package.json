@@ -1,0 +1,121 @@
+{
+  "name": "@yc-sdk/ai",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: ai",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./assistants/v1": {
+      "types": "./dist/assistants/v1/index.d.ts",
+      "default": "./dist/assistants/v1/index.js"
+    },
+    "./assistants/v1/runs": {
+      "types": "./dist/assistants/v1/runs/index.d.ts",
+      "default": "./dist/assistants/v1/runs/index.js"
+    },
+    "./assistants/v1/searchindex": {
+      "types": "./dist/assistants/v1/searchindex/index.d.ts",
+      "default": "./dist/assistants/v1/searchindex/index.js"
+    },
+    "./assistants/v1/threads": {
+      "types": "./dist/assistants/v1/threads/index.d.ts",
+      "default": "./dist/assistants/v1/threads/index.js"
+    },
+    "./assistants/v1/users": {
+      "types": "./dist/assistants/v1/users/index.d.ts",
+      "default": "./dist/assistants/v1/users/index.js"
+    },
+    "./batch_inference/v1": {
+      "types": "./dist/batch_inference/v1/index.d.ts",
+      "default": "./dist/batch_inference/v1/index.js"
+    },
+    "./common": {
+      "types": "./dist/common/index.d.ts",
+      "default": "./dist/common/index.js"
+    },
+    "./dataset/v1": {
+      "types": "./dist/dataset/v1/index.d.ts",
+      "default": "./dist/dataset/v1/index.js"
+    },
+    "./files/v1": {
+      "types": "./dist/files/v1/index.d.ts",
+      "default": "./dist/files/v1/index.js"
+    },
+    "./foundation_models/v1": {
+      "types": "./dist/foundation_models/v1/index.d.ts",
+      "default": "./dist/foundation_models/v1/index.js"
+    },
+    "./foundation_models/v1/embedding": {
+      "types": "./dist/foundation_models/v1/embedding/index.d.ts",
+      "default": "./dist/foundation_models/v1/embedding/index.js"
+    },
+    "./foundation_models/v1/image_generation": {
+      "types": "./dist/foundation_models/v1/image_generation/index.d.ts",
+      "default": "./dist/foundation_models/v1/image_generation/index.js"
+    },
+    "./foundation_models/v1/text_classification": {
+      "types": "./dist/foundation_models/v1/text_classification/index.d.ts",
+      "default": "./dist/foundation_models/v1/text_classification/index.js"
+    },
+    "./foundation_models/v1/text_generation": {
+      "types": "./dist/foundation_models/v1/text_generation/index.d.ts",
+      "default": "./dist/foundation_models/v1/text_generation/index.js"
+    },
+    "./llm/v1alpha": {
+      "types": "./dist/llm/v1alpha/index.d.ts",
+      "default": "./dist/llm/v1alpha/index.js"
+    },
+    "./ocr/v1": {
+      "types": "./dist/ocr/v1/index.d.ts",
+      "default": "./dist/ocr/v1/index.js"
+    },
+    "./stt/v2": {
+      "types": "./dist/stt/v2/index.d.ts",
+      "default": "./dist/stt/v2/index.js"
+    },
+    "./stt/v3": {
+      "types": "./dist/stt/v3/index.d.ts",
+      "default": "./dist/stt/v3/index.js"
+    },
+    "./translate/v2": {
+      "types": "./dist/translate/v2/index.d.ts",
+      "default": "./dist/translate/v2/index.js"
+    },
+    "./tts/v3": {
+      "types": "./dist/tts/v3/index.d.ts",
+      "default": "./dist/tts/v3/index.js"
+    },
+    "./tuning/v1": {
+      "types": "./dist/tuning/v1/index.d.ts",
+      "default": "./dist/tuning/v1/index.js"
+    },
+    "./vision/v1": {
+      "types": "./dist/vision/v1/index.d.ts",
+      "default": "./dist/vision/v1/index.js"
+    },
+    "./vision/v2": {
+      "types": "./dist/vision/v2/index.d.ts",
+      "default": "./dist/vision/v2/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/ai"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

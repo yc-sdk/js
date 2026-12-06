@@ -1,0 +1,38 @@
+{
+  "name": "@yc-sdk/dataproc",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: dataproc",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./manager/v1": {
+      "types": "./dist/manager/v1/index.d.ts",
+      "default": "./dist/manager/v1/index.js"
+    },
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/dataproc"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/access": "0.0.0",
+    "@yc-sdk/core": "0.0.0"
+  }
+}

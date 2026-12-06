@@ -1,0 +1,131 @@
+{
+  "name": "@yc-sdk/mdb",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: mdb",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./clickhouse/v1": {
+      "types": "./dist/clickhouse/v1/index.d.ts",
+      "default": "./dist/clickhouse/v1/index.js"
+    },
+    "./clickhouse/v1/config": {
+      "types": "./dist/clickhouse/v1/config/index.d.ts",
+      "default": "./dist/clickhouse/v1/config/index.js"
+    },
+    "./elasticsearch/v1": {
+      "types": "./dist/elasticsearch/v1/index.d.ts",
+      "default": "./dist/elasticsearch/v1/index.js"
+    },
+    "./elasticsearch/v1/config": {
+      "types": "./dist/elasticsearch/v1/config/index.d.ts",
+      "default": "./dist/elasticsearch/v1/config/index.js"
+    },
+    "./greenplum/v1": {
+      "types": "./dist/greenplum/v1/index.d.ts",
+      "default": "./dist/greenplum/v1/index.js"
+    },
+    "./kafka/v1": {
+      "types": "./dist/kafka/v1/index.d.ts",
+      "default": "./dist/kafka/v1/index.js"
+    },
+    "./mongodb/v1": {
+      "types": "./dist/mongodb/v1/index.d.ts",
+      "default": "./dist/mongodb/v1/index.js"
+    },
+    "./mongodb/v1/config": {
+      "types": "./dist/mongodb/v1/config/index.d.ts",
+      "default": "./dist/mongodb/v1/config/index.js"
+    },
+    "./mysql/v1": {
+      "types": "./dist/mysql/v1/index.d.ts",
+      "default": "./dist/mysql/v1/index.js"
+    },
+    "./mysql/v1/config": {
+      "types": "./dist/mysql/v1/config/index.d.ts",
+      "default": "./dist/mysql/v1/config/index.js"
+    },
+    "./mysql/v1alpha": {
+      "types": "./dist/mysql/v1alpha/index.d.ts",
+      "default": "./dist/mysql/v1alpha/index.js"
+    },
+    "./mysql/v1alpha/config": {
+      "types": "./dist/mysql/v1alpha/config/index.d.ts",
+      "default": "./dist/mysql/v1alpha/config/index.js"
+    },
+    "./opensearch/v1": {
+      "types": "./dist/opensearch/v1/index.d.ts",
+      "default": "./dist/opensearch/v1/index.js"
+    },
+    "./opensearch/v1/config": {
+      "types": "./dist/opensearch/v1/config/index.d.ts",
+      "default": "./dist/opensearch/v1/config/index.js"
+    },
+    "./opensearch/v1/extension": {
+      "types": "./dist/opensearch/v1/extension/index.d.ts",
+      "default": "./dist/opensearch/v1/extension/index.js"
+    },
+    "./operationlog/v1": {
+      "types": "./dist/operationlog/v1/index.d.ts",
+      "default": "./dist/operationlog/v1/index.js"
+    },
+    "./postgresql/v1": {
+      "types": "./dist/postgresql/v1/index.d.ts",
+      "default": "./dist/postgresql/v1/index.js"
+    },
+    "./postgresql/v1/config": {
+      "types": "./dist/postgresql/v1/config/index.d.ts",
+      "default": "./dist/postgresql/v1/config/index.js"
+    },
+    "./redis/v1": {
+      "types": "./dist/redis/v1/index.d.ts",
+      "default": "./dist/redis/v1/index.js"
+    },
+    "./redis/v1/config": {
+      "types": "./dist/redis/v1/config/index.d.ts",
+      "default": "./dist/redis/v1/config/index.js"
+    },
+    "./spqr/v1": {
+      "types": "./dist/spqr/v1/index.d.ts",
+      "default": "./dist/spqr/v1/index.js"
+    },
+    "./sqlserver/v1": {
+      "types": "./dist/sqlserver/v1/index.d.ts",
+      "default": "./dist/sqlserver/v1/index.js"
+    },
+    "./sqlserver/v1/config": {
+      "types": "./dist/sqlserver/v1/config/index.d.ts",
+      "default": "./dist/sqlserver/v1/config/index.js"
+    },
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    },
+    "./zonalshift/v1": {
+      "types": "./dist/zonalshift/v1/index.d.ts",
+      "default": "./dist/zonalshift/v1/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/mdb"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/access": "0.0.0",
+    "@yc-sdk/core": "0.0.0",
+    "@yc-sdk/maintenance": "0.0.0"
+  }
+}

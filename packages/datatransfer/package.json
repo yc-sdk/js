@@ -1,0 +1,37 @@
+{
+  "name": "@yc-sdk/datatransfer",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: datatransfer",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    },
+    "./v1/endpoint": {
+      "types": "./dist/v1/endpoint/index.d.ts",
+      "default": "./dist/v1/endpoint/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/datatransfer"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

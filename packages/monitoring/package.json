@@ -1,0 +1,33 @@
+{
+  "name": "@yc-sdk/monitoring",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: monitoring",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./v3": {
+      "types": "./dist/v3/index.d.ts",
+      "default": "./dist/v3/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/monitoring"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

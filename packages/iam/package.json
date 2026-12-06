@@ -1,0 +1,51 @@
+{
+  "name": "@yc-sdk/iam",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: iam",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    },
+    "./v1/awscompatibility": {
+      "types": "./dist/v1/awscompatibility/index.d.ts",
+      "default": "./dist/v1/awscompatibility/index.js"
+    },
+    "./v1/workload": {
+      "types": "./dist/v1/workload/index.d.ts",
+      "default": "./dist/v1/workload/index.js"
+    },
+    "./v1/workload/oidc": {
+      "types": "./dist/v1/workload/oidc/index.d.ts",
+      "default": "./dist/v1/workload/oidc/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/iam"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/access": "0.0.0",
+    "@yc-sdk/core": "0.0.0"
+  }
+}
