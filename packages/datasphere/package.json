@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/datasphere",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.0",
   "description": "Yandex Cloud SDK for Node.js: datasphere",
   "license": "MIT",
   "type": "module",
@@ -36,7 +36,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/access": "0.0.0",
-    "@yc-sdk/core": "0.0.0"
+    "@yc-sdk/access": "1.0.0-rc.0",
+    "@yc-sdk/core": "1.0.0-rc.0"
   }
 }
