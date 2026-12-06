@@ -8,5 +8,11 @@ export {
   type YcOperation,
   YcSdk,
 } from './client.js';
-export { YcError } from './errors.js';
+export {
+  type ErrorDetail,
+  YcApiError,
+  YcCredentialsError,
+  YcError,
+  YcOperationError,
+} from './errors.js';
 export type { GrpcStatus, RetryConfig } from './retry.js';
