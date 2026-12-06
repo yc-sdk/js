@@ -8,6 +8,11 @@ export {
   type YcOperation,
   YcSdk,
 } from './client.js';
+export { defaultCredentials } from './credentials/default.js';
+export { iamToken } from './credentials/iam-token.js';
+export { metadataService } from './credentials/metadata-service.js';
+export type { CredentialsProvider } from './credentials/provider.js';
+export { type ServiceAccountKey, serviceAccountKey } from './credentials/service-account-key.js';
 export {
   type ErrorDetail,
   YcApiError,
@@ -15,4 +20,5 @@ export {
   YcError,
   YcOperationError,
 } from './errors.js';
+export type { Logger } from './logger.js';
 export type { GrpcStatus, RetryConfig } from './retry.js';
