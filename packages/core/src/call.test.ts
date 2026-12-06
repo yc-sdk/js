@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
-import { Metadata, type ServerUnaryCall, status } from '@grpc/grpc-js';
+import { Metadata, type ServerUnaryCall, type sendUnaryData, status } from '@grpc/grpc-js';
 import { iamToken, YcApiError, YcCredentialsError, YcError } from '@yc-sdk/core';
 import type { Target } from './call.js';
 import type { ApiEndpoint } from './gen/endpoint/api_endpoint.js';
@@ -428,4 +428,68 @@ test('a static token provider from the public API', async (t) => {
   t.after(() => transport.close());
   const res = await transport.unary({ ...ECHO, route: { address: server.address } }, echo, {});
   assert.equal(res.id, 'Bearer static');
+});
+
+test('onHeader and onTrailer: the response metadata, before the call settles', async (t) => {
+  const server = await startServer([
+    [
+      EchoService,
+      {
+        unary: (
+          call: ServerUnaryCall<ApiEndpoint, ApiEndpoint>,
+          callback: sendUnaryData<ApiEndpoint>,
+        ) => {
+          const headers = new Metadata();
+          headers.add('x-multi', 'a');
+          headers.add('x-multi', 'b');
+          headers.set('x-data-bin', Buffer.from([1, 2, 3]));
+          call.sendMetadata(headers);
+          const trailers = new Metadata();
+          trailers.set('x-trailer', call.request.id);
+          if (call.request.id === 'fail') {
+            callback({ code: status.NOT_FOUND, details: 'no', metadata: trailers });
+          } else {
+            callback(null, call.request, trailers);
+          }
+        },
+      },
+    ],
+  ]);
+  t.after(() => server.close());
+  const transport = testTransport(server);
+  t.after(() => transport.close());
+  const target = { ...ECHO, route: { address: server.address } };
+  const seen: string[] = [];
+  const options = {
+    onHeader: (h: Record<string, string>) => seen.push(`header ${h['x-multi']} ${h['x-data-bin']}`),
+    onTrailer: (tr: Record<string, string>) => seen.push(`trailer ${tr['x-trailer']}`),
+  };
+
+  await transport.unary(target, echo, { id: 'ok' }, options);
+  seen.push('resolved');
+  await transport.unary(target, echo, { id: 'fail' }, options).catch(() => seen.push('rejected'));
+
+  // Repeated values joined, binary values in base64 ([1, 2, 3] → AQID); trailers before the result.
+  assert.deepEqual(seen, [
+    'header a, b AQID',
+    'trailer ok',
+    'resolved',
+    'header a, b AQID',
+    'trailer fail',
+    'rejected',
+  ]);
+});
+
+test('an exception from onHeader or onTrailer cancels the call and becomes its error', async (t) => {
+  const server = await echoServer(t, () => undefined);
+  const transport = testTransport(server);
+  t.after(() => transport.close());
+  const target = { ...ECHO, route: { address: server.address } };
+  const boom = new Error('boom');
+  const fail = () => {
+    throw boom;
+  };
+
+  await assert.rejects(transport.unary(target, echo, {}, { onHeader: fail }), (e) => e === boom);
+  await assert.rejects(transport.unary(target, echo, {}, { onTrailer: fail }), (e) => e === boom);
 });

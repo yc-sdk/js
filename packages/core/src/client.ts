@@ -16,6 +16,18 @@ export interface CallOptions {
   /** Added on top of the headers configured in `YcSdk`. */
   headers?: Record<string, string>;
   idempotencyKey?: string;
+  /**
+   * Response headers. Keys are lower case, repeated values are joined with a comma and a space,
+   * binary (`-bin`) values are base64. An exception thrown here cancels the call and becomes its
+   * error.
+   */
+  onHeader?: (headers: Record<string, string>) => void;
+  /**
+   * Response trailers, on success and on error, before the call settles or the response stream
+   * ends; empty after a client-side cancellation. After native retries, the last attempt's. Same
+   * format and exception rule as `onHeader`.
+   */
+  onTrailer?: (trailers: Record<string, string>) => void;
 }
 
 // biome-ignore lint/complexity/noBannedTypes: copy of ts-proto's DeepPartial, must stay identical.

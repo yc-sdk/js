@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import {
+  Metadata,
   type ServerDuplexStream,
   type ServerReadableStream,
   type ServerWritableStream,
@@ -270,4 +271,43 @@ test('bidi: a synchronous failure to create the request ends the call', async (t
   } as unknown as typeof transport;
   await assert.rejects(ids(bidiStream(failing, target, bidi, messages('a'))), (e) => e === boom);
   assert.deepEqual(ended, [boom]);
+});
+
+test('server streaming: onHeader and onTrailer; an exception from them is the stream error', async (t) => {
+  const { transport, target } = await setup(t, {
+    serverStream: (call: ServerWritableStream<ApiEndpoint, Msg>) => {
+      const headers = new Metadata();
+      headers.set('x-header', 'h');
+      call.sendMetadata(headers);
+      call.write({ id: 'one' });
+      const trailers = new Metadata();
+      trailers.set('x-trailer', 't');
+      call.end(trailers);
+    },
+  });
+  const seen: string[] = [];
+  const got = await ids(
+    serverStream(
+      transport,
+      target,
+      server,
+      {},
+      {
+        onHeader: (h) => seen.push(`header ${h['x-header']}`),
+        onTrailer: (tr) => seen.push(`trailer ${tr['x-trailer']}`),
+      },
+    ),
+  );
+  assert.deepEqual(got, ['one']);
+  // Both have run by the time the stream ends.
+  assert.deepEqual(seen, ['header h', 'trailer t']);
+
+  const boom = new Error('boom');
+  const fail = () => {
+    throw boom;
+  };
+  await assert.rejects(
+    ids(serverStream(transport, target, server, {}, { onTrailer: fail })),
+    (e) => e === boom,
+  );
 });

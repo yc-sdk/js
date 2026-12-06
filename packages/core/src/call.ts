@@ -4,6 +4,7 @@ import {
   type CallOptions as GrpcCallOptions,
   Metadata,
   type ServiceError,
+  type StatusObject,
 } from '@grpc/grpc-js';
 import { INTERNAL_TIMEOUT_MS } from './async.js';
 import type { ChannelKind, Channels } from './channels.js';
@@ -65,13 +66,25 @@ export const deserialize =
 
 interface GrpcCall {
   on(event: 'metadata', listener: (metadata: Metadata) => void): unknown;
+  on(event: 'status', listener: (status: StatusObject) => void): unknown;
   cancel(): void;
+}
+
+/** Response metadata for `onHeader`/`onTrailer`: repeated values joined, binary values in base64. */
+function toRecord(metadata: Metadata): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(metadata.toJSON()).map(([key, values]) => [
+      key,
+      values.map((v) => (typeof v === 'string' ? v : v.toString('base64'))).join(', '),
+    ]),
+  );
 }
 
 /** A call ready to start on `client`: its metadata, deadline, span, cancellation, error mapping. */
 export class Call {
   #serverTraceId: string | undefined;
   #onAbort: (() => void) | undefined;
+  #hookFailure: { error: unknown } | undefined;
 
   constructor(
     readonly client: Client,
@@ -82,23 +95,59 @@ export class Call {
     private readonly requestId: string,
     private readonly signal: AbortSignal | undefined,
     private readonly span: CallSpan | undefined,
+    private readonly hooks: Pick<CallOptions, 'onHeader' | 'onTrailer'> = {},
   ) {}
 
-  /** Watches a started grpc-js call: server trace id from the headers, cancellation by `signal`. */
+  /**
+   * Watches a started grpc-js call: server trace id from the headers, `onHeader`/`onTrailer`,
+   * cancellation by `signal`.
+   */
   watch(call: GrpcCall): void {
     call.on('metadata', (metadata) => {
       const [traceId] = metadata.get('x-server-trace-id');
       if (traceId !== undefined) this.#serverTraceId ??= String(traceId);
+      this.#hook(call, this.hooks.onHeader, metadata);
     });
+    call.on('status', (status) => this.#hook(call, this.hooks.onTrailer, status.metadata));
     if (this.signal) {
       this.#onAbort = () => call.cancel();
       this.signal.addEventListener('abort', this.#onAbort, { once: true });
     }
   }
 
-  /** The error to throw: `signal.reason` after an abort, `YcApiError` for a gRPC status. */
+  /**
+   * Runs `onHeader` or `onTrailer`. It runs inside a grpc-js event handler, so an exception must
+   * not escape there: it is kept, the call is cancelled, and `error()`/`check()` throw it.
+   */
+  #hook(
+    call: GrpcCall,
+    hook: ((metadata: Record<string, string>) => void) | undefined,
+    metadata: Metadata,
+  ): void {
+    if (!hook || this.#hookFailure) return;
+    try {
+      hook(toRecord(metadata));
+    } catch (error) {
+      this.#hookFailure = { error };
+      call.cancel();
+    }
+  }
+
+  /**
+   * Throws the exception of `onHeader`/`onTrailer`, if any. grpc-js reports the status
+   * synchronously right after the response or the end of the response stream, so call it then.
+   */
+  check(): void {
+    if (this.#hookFailure) throw this.#hookFailure.error;
+  }
+
+  /**
+   * The error to throw: `signal.reason` after an abort, then an exception of `onHeader`/`onTrailer`,
+   * `YcApiError` for a gRPC status.
+   */
   error(err: unknown): unknown {
     if (this.signal?.aborted) return this.signal.reason;
+    if (this.#hookFailure) return this.#hookFailure.error;
     if (!isServiceError(err)) return err;
     return toApiError(err, {
       requestId: this.requestId,
@@ -186,6 +235,7 @@ export class Transport {
         headers['x-request-id'],
         options.signal,
         span,
+        options,
       );
     } catch (err) {
       span?.end(err);
@@ -214,6 +264,7 @@ export class Transport {
         );
         call.watch(grpcCall);
       });
+      call.check();
       call.done();
       return response;
     } catch (err) {

@@ -63,6 +63,7 @@ export async function clientStream<Req, Res>(
         stream.cancel();
       });
     });
+    call.check();
     call.done();
     return response;
   } catch (err) {
@@ -123,6 +124,7 @@ async function* read<Res>(
   let settled = false;
   try {
     for await (const message of stream) yield message as Res;
+    call.check();
     settled = true;
     call.done();
   } catch (err) {
