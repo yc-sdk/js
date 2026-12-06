@@ -15,6 +15,10 @@ npm run lint
 npm test
 ```
 
+Packages under `packages/` (except `core`) are generated from `cloudapi/` by `tools/codegen`. After
+changing the generator or moving the `cloudapi` submodule, run `npm run generate` and commit the
+result.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Generated code includes material from cloudapi, see [NOTICE](NOTICE).

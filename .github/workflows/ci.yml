@@ -21,10 +21,19 @@ jobs:
         node: ["22.12", "lts/*"]
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # npm 10 (Node 22.12) may write package-lock.json differently, so regenerate on one leg only.
+      - name: Generated code matches cloudapi
+        if: matrix.node == 'lts/*'
+        run: |
+          npm run generate
+          git add --all
+          git diff --cached --exit-code --stat
       - run: npm test
