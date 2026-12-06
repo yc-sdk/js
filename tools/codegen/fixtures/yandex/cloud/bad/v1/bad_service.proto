@@ -1,0 +1,38 @@
+// Error cases; generator functions must throw on these.
+syntax = "proto3";
+
+package yandex.cloud.bad.v1;
+
+import "yandex/cloud/api/operation.proto";
+import "yandex/cloud/operation/operation.proto";
+
+service BadService {
+  rpc Create(Item) returns (yandex.cloud.operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      response: "NoSuchType"
+    };
+  }
+  rpc NoResponse(Item) returns (yandex.cloud.operation.Operation) {
+    option (yandex.cloud.api.operation) = {
+      metadata: "Item"
+    };
+  }
+  rpc List(ListItemsRequest) returns (ListItemsResponse);
+}
+
+message Item {
+  string id = 1;
+  string name = 2;
+}
+
+message ListItemsRequest {
+  int64 page_size = 1;
+  string page_token = 2;
+  string filter = 3;
+  string name = 4;
+}
+
+message ListItemsResponse {
+  repeated Item items = 1;
+  string next_page_token = 2;
+}

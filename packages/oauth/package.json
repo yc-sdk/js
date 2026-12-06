@@ -1,0 +1,34 @@
+{
+  "name": "@yc-sdk/oauth",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: oauth",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/oauth"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "@yc-sdk/serverless",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: serverless",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./apigateway/v1": {
+      "types": "./dist/apigateway/v1/index.d.ts",
+      "default": "./dist/apigateway/v1/index.js"
+    },
+    "./apigateway/websocket/v1": {
+      "types": "./dist/apigateway/websocket/v1/index.d.ts",
+      "default": "./dist/apigateway/websocket/v1/index.js"
+    },
+    "./containers/v1": {
+      "types": "./dist/containers/v1/index.d.ts",
+      "default": "./dist/containers/v1/index.js"
+    },
+    "./eventrouter/v1": {
+      "types": "./dist/eventrouter/v1/index.d.ts",
+      "default": "./dist/eventrouter/v1/index.js"
+    },
+    "./functions/v1": {
+      "types": "./dist/functions/v1/index.d.ts",
+      "default": "./dist/functions/v1/index.js"
+    },
+    "./mcpgateway/v1": {
+      "types": "./dist/mcpgateway/v1/index.d.ts",
+      "default": "./dist/mcpgateway/v1/index.js"
+    },
+    "./mdbproxy/v1": {
+      "types": "./dist/mdbproxy/v1/index.d.ts",
+      "default": "./dist/mdbproxy/v1/index.js"
+    },
+    "./triggers/v1": {
+      "types": "./dist/triggers/v1/index.d.ts",
+      "default": "./dist/triggers/v1/index.js"
+    },
+    "./triggers/v2": {
+      "types": "./dist/triggers/v2/index.d.ts",
+      "default": "./dist/triggers/v2/index.js"
+    },
+    "./workflows/v1": {
+      "types": "./dist/workflows/v1/index.d.ts",
+      "default": "./dist/workflows/v1/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/serverless"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/access": "0.0.0",
+    "@yc-sdk/core": "0.0.0",
+    "@yc-sdk/logging": "0.0.0"
+  }
+}

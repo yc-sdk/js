@@ -1,0 +1,66 @@
+{
+  "name": "@yc-sdk/loadtesting",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: loadtesting",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./agent/v1": {
+      "types": "./dist/agent/v1/index.d.ts",
+      "default": "./dist/agent/v1/index.js"
+    },
+    "./api/v1": {
+      "types": "./dist/api/v1/index.d.ts",
+      "default": "./dist/api/v1/index.js"
+    },
+    "./api/v1/agent": {
+      "types": "./dist/api/v1/agent/index.d.ts",
+      "default": "./dist/api/v1/agent/index.js"
+    },
+    "./api/v1/common": {
+      "types": "./dist/api/v1/common/index.d.ts",
+      "default": "./dist/api/v1/common/index.js"
+    },
+    "./api/v1/config": {
+      "types": "./dist/api/v1/config/index.d.ts",
+      "default": "./dist/api/v1/config/index.js"
+    },
+    "./api/v1/regression": {
+      "types": "./dist/api/v1/regression/index.d.ts",
+      "default": "./dist/api/v1/regression/index.js"
+    },
+    "./api/v1/report": {
+      "types": "./dist/api/v1/report/index.d.ts",
+      "default": "./dist/api/v1/report/index.js"
+    },
+    "./api/v1/report/table": {
+      "types": "./dist/api/v1/report/table/index.d.ts",
+      "default": "./dist/api/v1/report/table/index.js"
+    },
+    "./api/v1/test": {
+      "types": "./dist/api/v1/test/index.d.ts",
+      "default": "./dist/api/v1/test/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/loadtesting"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/compute": "0.0.0",
+    "@yc-sdk/core": "0.0.0"
+  }
+}

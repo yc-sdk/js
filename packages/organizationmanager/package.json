@@ -1,0 +1,55 @@
+{
+  "name": "@yc-sdk/organizationmanager",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: organizationmanager",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./v1": {
+      "types": "./dist/v1/index.d.ts",
+      "default": "./dist/v1/index.js"
+    },
+    "./v1/idp": {
+      "types": "./dist/v1/idp/index.d.ts",
+      "default": "./dist/v1/idp/index.js"
+    },
+    "./v1/idp/application/oauth": {
+      "types": "./dist/v1/idp/application/oauth/index.d.ts",
+      "default": "./dist/v1/idp/application/oauth/index.js"
+    },
+    "./v1/idp/application/saml": {
+      "types": "./dist/v1/idp/application/saml/index.d.ts",
+      "default": "./dist/v1/idp/application/saml/index.js"
+    },
+    "./v1/policy": {
+      "types": "./dist/v1/policy/index.d.ts",
+      "default": "./dist/v1/policy/index.js"
+    },
+    "./v1/saml": {
+      "types": "./dist/v1/saml/index.d.ts",
+      "default": "./dist/v1/saml/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/organizationmanager"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/access": "0.0.0",
+    "@yc-sdk/core": "0.0.0",
+    "@yc-sdk/oauth": "0.0.0"
+  }
+}

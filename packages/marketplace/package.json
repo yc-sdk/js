@@ -1,0 +1,53 @@
+{
+  "name": "@yc-sdk/marketplace",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: marketplace",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./licensemanager/saas/v1": {
+      "types": "./dist/licensemanager/saas/v1/index.d.ts",
+      "default": "./dist/licensemanager/saas/v1/index.js"
+    },
+    "./licensemanager/v1": {
+      "types": "./dist/licensemanager/v1/index.d.ts",
+      "default": "./dist/licensemanager/v1/index.js"
+    },
+    "./metering/v1": {
+      "types": "./dist/metering/v1/index.d.ts",
+      "default": "./dist/metering/v1/index.js"
+    },
+    "./pim/v1/saas": {
+      "types": "./dist/pim/v1/saas/index.d.ts",
+      "default": "./dist/pim/v1/saas/index.js"
+    },
+    "./stacklandlicenseapi/v1": {
+      "types": "./dist/stacklandlicenseapi/v1/index.d.ts",
+      "default": "./dist/stacklandlicenseapi/v1/index.js"
+    },
+    "./v1/metering": {
+      "types": "./dist/v1/metering/index.d.ts",
+      "default": "./dist/v1/metering/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/marketplace"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

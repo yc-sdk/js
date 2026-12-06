@@ -1,1 +1,182 @@
-{ "files": [], "references": [{ "path": "packages/core" }] }
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "tools/codegen"
+    },
+    {
+      "path": "packages/access"
+    },
+    {
+      "path": "packages/adviser"
+    },
+    {
+      "path": "packages/ai"
+    },
+    {
+      "path": "packages/airflow"
+    },
+    {
+      "path": "packages/apploadbalancer"
+    },
+    {
+      "path": "packages/audittrails"
+    },
+    {
+      "path": "packages/backup"
+    },
+    {
+      "path": "packages/baremetal"
+    },
+    {
+      "path": "packages/billing"
+    },
+    {
+      "path": "packages/cdn"
+    },
+    {
+      "path": "packages/certificatemanager"
+    },
+    {
+      "path": "packages/cic"
+    },
+    {
+      "path": "packages/cloudapps"
+    },
+    {
+      "path": "packages/clouddesktop"
+    },
+    {
+      "path": "packages/cloudregistry"
+    },
+    {
+      "path": "packages/cloudrouter"
+    },
+    {
+      "path": "packages/compute"
+    },
+    {
+      "path": "packages/connectionmanager"
+    },
+    {
+      "path": "packages/containerregistry"
+    },
+    {
+      "path": "packages/datacatalog"
+    },
+    {
+      "path": "packages/dataproc"
+    },
+    {
+      "path": "packages/datasphere"
+    },
+    {
+      "path": "packages/datatransfer"
+    },
+    {
+      "path": "packages/devtools"
+    },
+    {
+      "path": "packages/dns"
+    },
+    {
+      "path": "packages/gitlab"
+    },
+    {
+      "path": "packages/iam"
+    },
+    {
+      "path": "packages/iot"
+    },
+    {
+      "path": "packages/k8s"
+    },
+    {
+      "path": "packages/kms"
+    },
+    {
+      "path": "packages/loadbalancer"
+    },
+    {
+      "path": "packages/loadtesting"
+    },
+    {
+      "path": "packages/lockbox"
+    },
+    {
+      "path": "packages/logging"
+    },
+    {
+      "path": "packages/maintenance"
+    },
+    {
+      "path": "packages/marketplace"
+    },
+    {
+      "path": "packages/mdb"
+    },
+    {
+      "path": "packages/metastore"
+    },
+    {
+      "path": "packages/monitoring"
+    },
+    {
+      "path": "packages/oauth"
+    },
+    {
+      "path": "packages/organizationmanager"
+    },
+    {
+      "path": "packages/quota"
+    },
+    {
+      "path": "packages/quotamanager"
+    },
+    {
+      "path": "packages/reference"
+    },
+    {
+      "path": "packages/resourcemanager"
+    },
+    {
+      "path": "packages/searchapi"
+    },
+    {
+      "path": "packages/serverless"
+    },
+    {
+      "path": "packages/smartcaptcha"
+    },
+    {
+      "path": "packages/smartwebsecurity"
+    },
+    {
+      "path": "packages/spark"
+    },
+    {
+      "path": "packages/speechsense"
+    },
+    {
+      "path": "packages/storage"
+    },
+    {
+      "path": "packages/trino"
+    },
+    {
+      "path": "packages/video"
+    },
+    {
+      "path": "packages/vpc"
+    },
+    {
+      "path": "packages/ydb"
+    },
+    {
+      "path": "packages/ytsaurus"
+    }
+  ]
+}

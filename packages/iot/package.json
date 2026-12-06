@@ -1,0 +1,38 @@
+{
+  "name": "@yc-sdk/iot",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: iot",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./broker/v1": {
+      "types": "./dist/broker/v1/index.d.ts",
+      "default": "./dist/broker/v1/index.js"
+    },
+    "./devices/v1": {
+      "types": "./dist/devices/v1/index.d.ts",
+      "default": "./dist/devices/v1/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/iot"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0",
+    "@yc-sdk/logging": "0.0.0"
+  }
+}

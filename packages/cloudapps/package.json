@@ -1,0 +1,33 @@
+{
+  "name": "@yc-sdk/cloudapps",
+  "version": "0.0.0",
+  "description": "Yandex Cloud SDK for Node.js: cloudapps",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./workload/v1": {
+      "types": "./dist/workload/v1/index.d.ts",
+      "default": "./dist/workload/v1/index.js"
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yc-sdk/js",
+    "directory": "packages/cloudapps"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@yc-sdk/core": "0.0.0"
+  }
+}

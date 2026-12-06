@@ -1,0 +1,11 @@
+// Fixture: stands in for cloudapi's yandex/cloud/operation/operation.proto. The extra fields make
+// an Operation response look paginated, so tests can check that operations never get `*All`.
+syntax = "proto3";
+
+package yandex.cloud.operation;
+
+message Operation {
+  string id = 1;
+  repeated Operation children = 2;
+  string next_page_token = 3;
+}
