@@ -43,8 +43,9 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
 - `npm run examples`: consumer checks; run `npm run build` first. Packs every package, installs the
   tarballs with `examples/` into a temporary directory outside the repository (inside it, resolution
   falls back to the workspace symlinks and hides broken `exports`), then typechecks the examples and
-  every `exports` entry in `node16`/`nodenext`/`bundler`, checks dependencies against spec §8.1 and
-  checks that `examples/quickstart.ts` is verbatim in `README.md` and `packages/core/README.md`
+  every `exports` entry in `node16`/`nodenext`/`bundler`, imports every `exports` entry at runtime,
+  checks dependencies against spec §8.1 and checks that `examples/quickstart.ts` is verbatim in
+  `README.md` and `packages/core/README.md`
 - `npm run clean`: delete every package's and tool's `dist` and `tsconfig.tsbuildinfo`; run it after
   deleting or renaming source files (`tsc -b --clean` leaves outputs of deleted sources, which would
   still be tested and packed)

@@ -22,6 +22,8 @@ const forbidden = new Set(['axios', 'luxon', 'lodash', 'log4js', 'jsonwebtoken']
 const tree = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], {
   encoding: 'utf8',
 });
+if (!tree.includes('/node_modules/@yc-sdk/core'))
+  errors.push('npm ls listed no @yc-sdk/core: the tree scan checked nothing');
 for (const path of tree.split('\n')) {
   if (forbidden.has(basename(path))) errors.push(`forbidden package installed: ${path}`);
 }
