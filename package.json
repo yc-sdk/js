@@ -17,7 +17,8 @@
     "harvest": "tsc -b tools/codegen && node tools/codegen/dist/harvest.js",
     "test": "tsc -b && node --test \"packages/*/dist/**/*.test.js\" \"tools/*/dist/**/*.test.js\"",
     "lint": "biome check .",
-    "lint:fix": "biome check --write ."
+    "lint:fix": "biome check --write .",
+    "examples": "dir=$(mktemp -d) && sh examples/install.sh \"$dir\" && sh examples/check.sh \"$dir\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
