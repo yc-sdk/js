@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/clouddesktop",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0-rc.1",
   "description": "Yandex Cloud SDK for Node.js: clouddesktop",
   "license": "MIT",
   "type": "module",
@@ -28,7 +28,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/access": "1.0.0-rc.0",
-    "@yc-sdk/core": "1.0.0-rc.0"
+    "@yc-sdk/access": "1.0.0-rc.1",
+    "@yc-sdk/core": "1.0.0-rc.1"
   }
 }

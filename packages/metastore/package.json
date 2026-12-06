@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/metastore",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0-rc.1",
   "description": "Yandex Cloud SDK for Node.js: metastore",
   "license": "MIT",
   "type": "module",
@@ -28,10 +28,10 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/access": "1.0.0-rc.0",
-    "@yc-sdk/core": "1.0.0-rc.0",
-    "@yc-sdk/logging": "1.0.0-rc.0",
-    "@yc-sdk/maintenance": "1.0.0-rc.0",
-    "@yc-sdk/mdb": "1.0.0-rc.0"
+    "@yc-sdk/access": "1.0.0-rc.1",
+    "@yc-sdk/core": "1.0.0-rc.1",
+    "@yc-sdk/logging": "1.0.0-rc.1",
+    "@yc-sdk/maintenance": "1.0.0-rc.1",
+    "@yc-sdk/mdb": "1.0.0-rc.1"
   }
 }
