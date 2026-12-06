@@ -4,6 +4,14 @@ import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCloudapi, loadRegistry, runTsProto } from './buf.js';
 import { emitClients } from './client.js';
+import {
+  buildEndpointData,
+  cloudServices,
+  emitEndpointData,
+  gateError,
+  type Harvested,
+  parseOverrides,
+} from './endpoints.js';
 import { inputBlocks } from './input.js';
 import { barrel, type Route, rewriteImports, route, srcPath } from './layout.js';
 import { clientName } from './names.js';
@@ -14,6 +22,14 @@ const tmp = mkdtempSync(join(tmpdir(), 'yc-codegen-'));
 try {
   const image = buildCloudapi(root, tmp);
   const registry = loadRegistry(image);
+
+  // Endpoint data and the resolve gate (endpoint data design §5), before anything is written.
+  const endpoints = join(root, 'tools/codegen/endpoints');
+  const harvested: Harvested = JSON.parse(readFileSync(join(endpoints, 'harvested.json'), 'utf8'));
+  const overrides = parseOverrides(readFileSync(join(endpoints, 'overrides.json'), 'utf8'));
+  const services = cloudServices(registry).map((s) => s.typeName);
+  const endpointData = buildEndpointData(services, harvested, overrides);
+  if (endpointData.unresolved.length) throw gateError(endpointData.unresolved);
   const tsProto = runTsProto(image, tmp);
 
   // Which files get TS, and where (design §3.1).
@@ -92,6 +108,7 @@ try {
     out.set(`${prefix}NOTICE`, notice);
   }
   out.set('tsconfig.json', rootTsconfig([...pkgs.keys()]));
+  out.set('packages/core/src/endpoint-data.ts', emitEndpointData(endpointData));
 
   // The generator owns every package but core, and core's src/gen (design §2.3).
   for (const dir of readdirSync(join(root, 'packages'))) {

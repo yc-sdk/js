@@ -8,7 +8,8 @@
       "!docs/spec",
       "!packages/*",
       "packages/core",
-      "!packages/core/src/gen"
+      "!packages/core/src/gen",
+      "!packages/core/src/endpoint-data.ts"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },
