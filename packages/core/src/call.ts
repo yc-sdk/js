@@ -111,7 +111,9 @@ export class Call {
     call.on('status', (status) => this.#hook(call, this.hooks.onTrailer, status.metadata));
     if (this.signal) {
       this.#onAbort = () => call.cancel();
-      this.signal.addEventListener('abort', this.#onAbort, { once: true });
+      // An abort between start() and watch() has fired already.
+      if (this.signal.aborted) this.#onAbort();
+      else this.signal.addEventListener('abort', this.#onAbort, { once: true });
     }
   }
 
@@ -239,6 +241,8 @@ export class Transport {
       );
     } catch (err) {
       span?.end(err);
+      // close() during discovery or a token refresh surfaces as their errors.
+      if (this.#closed) this.assertOpen();
       throw err;
     }
   }

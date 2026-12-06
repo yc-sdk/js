@@ -102,6 +102,22 @@ test('close(): calls and new clients throw YcError; await using closes', async (
   assert.throws(() => new EchoClient(sdk), /YcSdk is closed/);
 });
 
+test('close() while a token is pending: the call rejects with the closed error', async (t) => {
+  const server = await echoServer(t);
+  let fail!: (error: Error) => void;
+  const sdk = testSdk(server, {
+    credentials: { getToken: () => new Promise<string>((_, reject) => (fail = reject)) },
+  });
+  const pending = new EchoClient(sdk).echo({});
+  await new Promise((resolve) => setImmediate(resolve));
+  await sdk.close();
+  fail(new Error('refresh interrupted'));
+  await assert.rejects(
+    pending,
+    (err) => err instanceof YcError && err.message === 'YcSdk is closed',
+  );
+});
+
 test('serviceAccountKey: the JWT goes to IamTokenService.Create, the IAM token to calls', async (t) => {
   const exchanges: { jwt: string; authorization: string | undefined }[] = [];
   const server = await startServer([

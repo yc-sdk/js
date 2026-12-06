@@ -19,7 +19,7 @@ await sdk.close();
 Creating a `YcSdk` per request, a common mistake in serverless function handlers, costs a discovery
 request and a token exchange on every call. Create it once, outside the handler.
 
-**Set a deadline.** A call without `timeoutMs` or `signal` to an endpoint that cannot be reached
+**Set a deadline.** A unary call without `timeoutMs` or `signal` to an endpoint that cannot be reached
 waits until it can (gRPC `waitForReady`). Pass `timeoutMs` or `signal: AbortSignal.timeout(ms)`
 where waiting forever is not acceptable.
 

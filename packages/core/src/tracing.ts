@@ -66,8 +66,9 @@ export class CallSpan {
 
   setAddress(address: string): void {
     const colon = address.lastIndexOf(':');
-    this.span.setAttribute('server.address', address.slice(0, colon));
-    this.span.setAttribute('server.port', Number(address.slice(colon + 1)));
+    // An override may omit the port.
+    this.span.setAttribute('server.address', colon < 0 ? address : address.slice(0, colon));
+    if (colon >= 0) this.span.setAttribute('server.port', Number(address.slice(colon + 1)));
   }
 
   /** Writes the trace context into the call's headers through the global propagator. */

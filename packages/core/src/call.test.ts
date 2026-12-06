@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { type TestContext, test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
-import { Metadata, type ServerUnaryCall, type sendUnaryData, status } from '@grpc/grpc-js';
+import {
+  Metadata,
+  type ServerUnaryCall,
+  type ServerWritableStream,
+  type sendUnaryData,
+  status,
+} from '@grpc/grpc-js';
 import { iamToken, YcApiError, YcCredentialsError, YcError } from '@yc-sdk/core';
 import type { Target } from './call.js';
 import type { ApiEndpoint } from './gen/endpoint/api_endpoint.js';
@@ -13,9 +19,11 @@ import { OperationServiceDefinition } from './gen/operation/operation_service.js
 import { installTracing } from './testing/otel.js';
 import {
   certs,
+  EchoClient,
   EchoService,
   startServer,
   type TestServer,
+  testSdk,
   testTransport,
   unary,
 } from './testing/server.js';
@@ -193,6 +201,36 @@ test('the retry budget runs out', async (t) => {
   // 6 tokens, each failed attempt takes one; no retries once 3 or fewer are left.
   assert.deepEqual(await attemptsPerCall('temporary'), [3, 1]);
   assert.deepEqual(await attemptsPerCall('persistent'), [4, 4]);
+});
+
+test('a stream call to the same address does not lift the retry budget of unary calls', async (t) => {
+  let attempts = 0;
+  const server = await startServer([
+    [
+      EchoService,
+      {
+        unary: unary<ApiEndpoint, ApiEndpoint>(() => {
+          attempts++;
+          throw { code: status.UNAVAILABLE, details: 'down' };
+        }),
+        serverStream: (call: ServerWritableStream<ApiEndpoint, ApiEndpoint>) => call.end(),
+      },
+    ],
+  ]);
+  t.after(() => server.close());
+  const sdk = testSdk(server, {
+    retry: { throttling: 'temporary', methods: { 'test.Echo': FAST } },
+  });
+  t.after(() => sdk.close());
+  const client = new EchoClient(sdk);
+  const result = [];
+  for (let i = 0; i < 4; i++) {
+    if (i === 2) for await (const _ of client.serverEcho({})); // resolves the stream channel
+    attempts = 0;
+    await assert.rejects(client.echo({}));
+    result.push(attempts);
+  }
+  assert.deepEqual(result, [3, 1, 1, 1]);
 });
 
 test('timeoutMs is a deadline: DEADLINE_EXCEEDED', async (t) => {

@@ -48,15 +48,20 @@ export class Channels {
       throw new YcError(`invalid tls config: ${String(err)}`, { cause: err });
     }
     // No service config from DNS TXT records: it would replace the retry policy below.
-    const common = { ...channelOptions, 'grpc.service_config_disable_resolution': 1 };
+    const common = {
+      ...channelOptions,
+      'grpc.service_config_disable_resolution': 1,
+      // Streams carry it too: grpc-js keeps the retry throttler per target address, and a channel
+      // without retryThrottling would delete the throttler of the unary channel on resolution.
+      'grpc.service_config': JSON.stringify(serviceConfig),
+    };
     this.#options = {
       unary: {
         ...common,
-        'grpc.service_config': JSON.stringify(serviceConfig),
         // grpc-js caps maxAttempts at this option, 5 by default.
         'grpc-node.retry_max_attempts_limit': maxAttempts,
       },
-      stream: { ...common, 'grpc.enable_retries': 0 },
+      stream: { ...common, 'grpc.enable_retries': 0 }, // the service config is inert without retries
     };
   }
 

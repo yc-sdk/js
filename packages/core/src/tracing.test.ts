@@ -29,6 +29,15 @@ test('a client span with rpc attributes; the trace context goes into the headers
   assert.equal(headers.traceparent, `00-${s.context.traceId}-${s.context.spanId}-01`);
 });
 
+test('an address without a port: no server.port', () => {
+  const span = new Tracing().start('/test.Echo/Unary');
+  span.setAddress('example.net');
+  span.end();
+  const [s] = spans.splice(0);
+  assert.equal(s.attributes['server.address'], 'example.net');
+  assert.ok(!('server.port' in s.attributes));
+});
+
 test('the parent is the context active when the call starts', () => {
   const parent = trace.getTracer('test').startSpan('parent');
   context.with(trace.setSpan(context.active(), parent), () => new Tracing().start('/a.B/C').end());
