@@ -72,3 +72,5 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   (`examples/install.sh <dir>`). The examples are also the live smoke (`.github/workflows/smoke.yml`);
   `examples/quickstart.ts` is copied verbatim into `README.md` and `packages/core/README.md`, change
   them together.
+- Releases: `RELEASING.md`. Agents never publish to npm, set repository secrets or variables, or run
+  the Smoke and Release workflows; these are the owner's steps.

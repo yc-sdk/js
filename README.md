@@ -39,6 +39,10 @@ All packages share one version. A new minor `1.N.0` is published when cloudapi c
 Go SDK, breaking changes that come from the protos (a removed field, a renamed method) ship in minor
 releases; pin exact versions if that matters to you.
 
+## Releasing
+
+See [RELEASING.md](RELEASING.md).
+
 ## Development
 
 Requires Node.js >= 22.12.
