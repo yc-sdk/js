@@ -1,0 +1,57 @@
+import { type ChannelCredentials, type ChannelOptions, Client, credentials } from '@grpc/grpc-js';
+import { YcError } from './errors.js';
+import type { ServiceConfig } from './retry.js';
+
+export interface TlsConfig {
+  rootCerts?: Buffer;
+  privateKey?: Buffer;
+  certChain?: Buffer;
+}
+
+/** Unary calls retry through the service config; streaming channels have retries off (spec §7.1). */
+export type ChannelKind = 'unary' | 'stream';
+
+/** One unary and one streaming channel per address, shared by every client of a `YcSdk`. */
+export class Channels {
+  readonly #clients = new Map<string, Client>();
+  readonly #credentials: ChannelCredentials;
+  readonly #options: Record<ChannelKind, ChannelOptions>;
+
+  constructor(tls: TlsConfig, serviceConfig: ServiceConfig, maxAttempts: number) {
+    try {
+      this.#credentials = credentials.createSsl(
+        tls.rootCerts ?? null,
+        tls.privateKey ?? null,
+        tls.certChain ?? null,
+      );
+    } catch (err) {
+      throw new YcError(`invalid tls config: ${String(err)}`, { cause: err });
+    }
+    // No service config from DNS TXT records: it would replace the retry policy below.
+    const common = { 'grpc.service_config_disable_resolution': 1 };
+    this.#options = {
+      unary: {
+        ...common,
+        'grpc.service_config': JSON.stringify(serviceConfig),
+        // grpc-js caps maxAttempts at this option, 5 by default.
+        'grpc-node.retry_max_attempts_limit': maxAttempts,
+      },
+      stream: { ...common, 'grpc.enable_retries': 0 },
+    };
+  }
+
+  get(address: string, kind: ChannelKind): Client {
+    const key = `${kind} ${address}`;
+    let client = this.#clients.get(key);
+    if (!client) {
+      client = new Client(address, this.#credentials, this.#options[kind]);
+      this.#clients.set(key, client);
+    }
+    return client;
+  }
+
+  close(): void {
+    for (const client of this.#clients.values()) client.close();
+    this.#clients.clear();
+  }
+}
