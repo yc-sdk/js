@@ -8,6 +8,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./wire": {
+      "types": "./dist/wire.d.ts",
+      "default": "./dist/wire.js"
+    },
+    "./*": {
+      "types": "./dist/gen/*/index.d.ts",
+      "default": "./dist/gen/*/index.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -27,5 +35,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0"
   }
 }
