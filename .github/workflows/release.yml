@@ -28,13 +28,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Generated code matches cloudapi
+        run: |
+          npm run generate
+          git add --all
+          git diff --cached --exit-code --stat
       - run: npm test
       - run: npm run examples
 
   smoke:
     needs: check
     uses: ./.github/workflows/smoke.yml
-    secrets: inherit
+    secrets:
+      YC_SA_KEY: ${{ secrets.YC_SA_KEY }}
 
   publish:
     needs: [check, smoke]
