@@ -40,6 +40,12 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   the `ApiEndpointService.List` snapshot into `tools/codegen/endpoints/harvested.json`, then probes
   every service unauthenticated at its resolved address (`UNIMPLEMENTED` = not there). Fix failures
   in `tools/codegen/endpoints/overrides.json` by the printed candidates, then run `npm run generate`
+- `npm run examples`: consumer checks; run `npm run build` first. Packs every package, installs the
+  tarballs with `examples/` into a temporary directory outside the repository (inside it, resolution
+  falls back to the workspace symlinks and hides broken `exports`), then typechecks the examples and
+  every `exports` entry in `node16`/`nodenext`/`bundler`, imports every `exports` entry at runtime,
+  checks dependencies against spec §8.1 and checks that `examples/quickstart.ts` is verbatim in
+  `README.md` and `packages/core/README.md`
 - `npm run clean`: delete every package's and tool's `dist` and `tsconfig.tsbuildinfo`; run it after
   deleting or renaming source files (`tsc -b --clean` leaves outputs of deleted sources, which would
   still be tested and packed)
@@ -63,3 +69,9 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   its `files` also has `"!dist/testing"`, so they stay out of the tarball.
 - Runtime dependencies are limited by spec §8.1; do not add others.
 - Commit messages follow Conventional Commits.
+- `examples/` is not a workspace: its scripts run in a consumer directory outside the repository
+  (`examples/install.sh <dir>`). The examples are also the live smoke (`.github/workflows/smoke.yml`);
+  `examples/quickstart.ts` is copied verbatim into `README.md` and `packages/core/README.md`, change
+  them together.
+- Releases: `RELEASING.md`. Agents never publish to npm, set repository secrets or variables, or run
+  the Smoke and Release workflows; these are the owner's steps.
