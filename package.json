@@ -14,6 +14,7 @@
     "build": "tsc -b",
     "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo tools/*/dist tools/*/tsconfig.tsbuildinfo",
     "generate": "tsc -b tools/codegen && node tools/codegen/dist/main.js && npm install --ignore-scripts --no-audit --no-fund",
+    "harvest": "tsc -b tools/codegen && node tools/codegen/dist/harvest.js",
     "test": "tsc -b && node --test \"packages/*/dist/**/*.test.js\" \"tools/*/dist/**/*.test.js\"",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
