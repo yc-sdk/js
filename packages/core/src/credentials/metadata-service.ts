@@ -42,7 +42,13 @@ async function fetchToken(url: string, signal: AbortSignal): Promise<Token> {
       continue;
     }
     if (!res.ok) throw new Error(`metadata service ${url} responded with HTTP ${res.status}`);
-    const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown } | null;
+    let body: { access_token?: unknown; expires_in?: unknown } | null;
+    try {
+      body = JSON.parse(await res.text());
+    } catch {
+      // No cause: a SyntaxError quotes a snippet of the body.
+      throw new Error(`metadata service ${url} returned invalid JSON`);
+    }
     if (typeof body?.access_token !== 'string' || typeof body.expires_in !== 'number') {
       throw new Error(`metadata service ${url} returned no access_token/expires_in`);
     }

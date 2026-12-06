@@ -60,6 +60,19 @@ test('gives up after 5 attempts', async (t) => {
   assert.equal(requests.length, 5);
 });
 
+test('a non-JSON body is not quoted in the error', async (t) => {
+  const { provider } = await metadata(t, (res) => res.end('abcSECRETS-not-json'));
+  await assert.rejects(provider.getToken(), (err) => {
+    assert.ok(err instanceof YcCredentialsError);
+    assert.match(err.message, /invalid JSON/);
+    assert.ok(!String(err).includes('SECRETS'));
+    assert.ok(
+      !JSON.stringify(err.cause, Object.getOwnPropertyNames(err.cause ?? {})).includes('SECRETS'),
+    );
+    return true;
+  });
+});
+
 test('4xx and an invalid body fail without retries', async (t) => {
   const notFound = await metadata(t, (res) => res.writeHead(404).end());
   await assert.rejects(notFound.provider.getToken(), /HTTP 404/);

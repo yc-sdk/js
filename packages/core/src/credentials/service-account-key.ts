@@ -37,12 +37,27 @@ interface Key {
 
 function parse(pathOrKey: string | ServiceAccountKey): Key {
   let raw: unknown;
-  try {
-    raw = typeof pathOrKey === 'string' ? JSON.parse(readFileSync(pathOrKey, 'utf8')) : pathOrKey;
-  } catch (err) {
-    throw new YcCredentialsError(`cannot read the service account key file ${pathOrKey}`, {
-      cause: err,
-    });
+  if (typeof pathOrKey !== 'string') raw = pathOrKey;
+  else {
+    let text: string;
+    try {
+      text = readFileSync(pathOrKey, 'utf8');
+    } catch (err) {
+      // A string with JSON or newlines is key content, not a path: never echo it.
+      const looksLikeKey = /[{\n]/.test(pathOrKey);
+      throw new YcCredentialsError(
+        `cannot read the service account key file${looksLikeKey ? '' : ` ${pathOrKey}`}`,
+        { cause: err },
+      );
+    }
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      // No cause: a SyntaxError quotes a snippet of the file.
+      throw new YcCredentialsError(
+        `cannot read the service account key file ${pathOrKey}: invalid JSON`,
+      );
+    }
   }
   const field = (name: keyof ServiceAccountKey): string => {
     const value = (raw as Record<string, unknown> | null)?.[name];
