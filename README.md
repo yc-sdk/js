@@ -24,7 +24,7 @@ for await (const network of networks.listAll({ folderId }, { timeoutMs: 10_000 }
 await sdk.close();
 ```
 
-Node.js >= 22.18 runs this file as is:
+In a project with `"type": "module"` (`npm pkg set type=module`), Node.js >= 22.18 runs this file as is:
 
 ```sh
 YC_FOLDER_ID=<folder-id> YC_SERVICE_ACCOUNT_KEY_FILE=key.json node quickstart.ts

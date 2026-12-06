@@ -44,23 +44,35 @@ never bumps versions itself. Weekly automated releases are not set up yet.
 3. If publishing fails midway, run the workflow again: packages already published are skipped. A
    published version cannot be republished; fix a broken release with a new version.
 
-## First release: 1.0.0-rc.0, trusted publishing, 1.0.0
+## First release: 1.0.0-rc.0, 1.0.0-rc.1, 1.0.0
 
 1. Release `1.0.0-rc.0` as above. While the `NPM_TOKEN` secret exists, the workflow publishes with
    it. npm sets `latest` on the first version of a new package even with `--tag next`, so
    `1.0.0-rc.0` is also `latest` until `1.0.0`.
-2. Configure trusted publishing for every package (npm >= 11.15, `npm login`; the first call asks
-   for a one-time password, then npm offers to skip it for 5 minutes):
+2. Open the pull request that bumps the version to `1.0.0-rc.1` and get CI green, but do not merge
+   it yet.
+3. In one sitting: a new trusted publisher configuration expires if it is not used for a
+   successful publish within 2 days of creation, and the rest of the steps depend on it.
+   - Configure trusted publishing for every package (npm >= 11.15, `npm login`; the first call asks
+     for a one-time password, then npm offers to skip it for 5 minutes):
 
-   ```sh
-   for d in packages/*/; do
-     npm trust github "$(node -p "require('./${d}package.json').name")" \
-       --file release.yml --repo yc-sdk/js --allow-publish --yes
-     sleep 2
-   done
-   ```
+     ```sh
+     for d in packages/*/; do
+       npm trust github "$(node -p "require('./${d}package.json').name")" \
+         --file release.yml --repo yc-sdk/js --allow-publish --yes
+       sleep 2
+     done
+     ```
 
-3. Delete the `NPM_TOKEN` secret and revoke the token on npmjs.com. Then disallow token publishing:
+   - Delete the `NPM_TOKEN` repository secret, so that the workflow must use OIDC. Do not revoke
+     the token on npmjs.com yet.
+   - Merge the `1.0.0-rc.1` pull request and run the Release workflow: the first publish through
+     OIDC. If it fails on authentication, put the secret back to recover and investigate.
+
+   An expired configuration cannot be used or edited: list it with `npm trust list <package>`,
+   revoke it with `npm trust revoke <package> --id=<trust-id>` and create it again.
+4. Only after `1.0.0-rc.1` is published through OIDC: revoke the token on npmjs.com and disallow
+   token publishing:
 
    ```sh
    for d in packages/*/; do
@@ -69,19 +81,35 @@ never bumps versions itself. Weekly automated releases are not set up yet.
    ```
 
    After the first package, check on npmjs.com (package → Settings → Publishing access) that
-   "Require two-factor authentication and disallow tokens" is selected.
-4. Release `1.0.0` as above. The workflow now publishes through OIDC, the path weekly releases will
+   "Require two-factor authentication and disallow tokens" is selected. The same page is the
+   fallback if the CLI asks for a one-time password per package or fails.
+5. Release `1.0.0` as above. The workflow publishes through OIDC, the path weekly releases will
    use.
-5. Check in an empty directory:
+6. Check in an empty directory:
 
    ```sh
-   npm init -y && npm i @yc-sdk/core @yc-sdk/serverless
+   npm init -y && npm pkg set type=module && npm i @yc-sdk/core @yc-sdk/serverless
    npm ls --omit=dev --all   # no axios, luxon, lodash, log4js, jsonwebtoken
    npm audit signatures      # attestations verified
    ```
 
    The npm page of every package shows the provenance badge. Copy the quickstart from the README,
    run `npm i @yc-sdk/core @yc-sdk/vpc` and run it against the test folder.
+
+## A release that adds a package
+
+Trusted publishing can be configured only for a package that already exists on npm. When
+`npm run generate` adds a package (a new folder in cloudapi), a Release without a token would
+publish the packages that sort before it and fail on the new one. Before running Release for such a
+version, create a granular token as in One-time setup and save it as `NPM_TOKEN` again. Packages
+with a trusted publisher publish through OIDC, the new one with the token, still with provenance
+(npm tries OIDC first and falls back to the token). Then configure the new package and delete the
+secret and revoke the token:
+
+```sh
+npm trust github <name> --file release.yml --repo yc-sdk/js --allow-publish --yes
+npm access set mfa=publish <name>
+```
 
 ## A leaked network
 
