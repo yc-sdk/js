@@ -1,11 +1,20 @@
 name: Release
 
-# Publishes the version committed in packages/core/package.json on main (release design §6): checks,
-# live smoke, then every package not yet on npm, then the git tag. Rerun after a partial failure:
+# Weekly pipeline (design §3): every run does exactly one step: publish the version on main that is
+# not on npm yet, land a new release commit on main, or nothing. A landed commit is published by the
+# next run, so npm provenance points at the release commit itself. Rerun after a partial failure:
 # packages already published are skipped. Auth: the NPM_TOKEN secret while it exists (first
 # publish), npm trusted publishing (OIDC) once it is removed.
 on:
+  schedule:
+    - cron: "17 6 * * 2" # publish or land
+    - cron: "17 7 * * 2" # publish only: what the run before landed
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Checks and smoke only, on any branch; never lands or publishes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,42 +23,147 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
 jobs:
-  check:
-    if: github.ref == 'refs/heads/main'
+  prepare:
+    if: github.ref == 'refs/heads/main' || inputs.dry_run
     runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      stale: ${{ steps.refresh.outputs.stale }}
+      stale_list: ${{ steps.refresh.outputs.stale_list }}
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npm run lint
+      - run: git -C cloudapi fetch --quiet --tags origin
+      - run: npx tsc -b tools/codegen
+      - id: state
+        run: node tools/codegen/dist/release-cli.js state >> "$GITHUB_OUTPUT"
+      - name: Refresh cloudapi, endpoints and generated code
+        id: refresh
+        if: steps.state.outputs.complete == 'true' && github.event.schedule != '17 7 * * 2'
+        run: |
+          from=$(git -C cloudapi describe --tags --exact-match HEAD 2>/dev/null || git -C cloudapi rev-parse --short HEAD)
+          to=$(git -C cloudapi for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' 'refs/tags/v*')
+          git -C cloudapi checkout --quiet "$to"
+          echo "cloudapi=$from → $to" >> "$GITHUB_OUTPUT"
+          set +e
+          npm run harvest 2>&1 | tee "$RUNNER_TEMP/harvest.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          case $code in
+            0) echo stale=false >> "$GITHUB_OUTPUT" ;;
+            2) echo stale=true >> "$GITHUB_OUTPUT"
+               { echo 'stale_list<<EOF'
+                 awk '/^STALE /{p=1; print; next} p && /^     /{print; next} {p=0}' "$RUNNER_TEMP/harvest.log"
+                 echo EOF; } >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+          npm run generate
+          node tools/codegen/dist/release-cli.js changed >> "$GITHUB_OUTPUT"
+      - name: Choose the mode
+        id: mode
+        env:
+          COMPLETE: ${{ steps.state.outputs.complete }}
+          CHANGED: ${{ steps.refresh.outputs.changed }}
+        run: |
+          if [ "$COMPLETE" != true ]; then mode=publish
+          elif [ "$CHANGED" = true ]; then mode=land
+          else mode=none; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "### Release: $mode" >> "$GITHUB_STEP_SUMMARY"
+      - name: Release commit
+        if: steps.mode.outputs.mode == 'land'
+        env:
+          CLOUDAPI: ${{ steps.refresh.outputs.cloudapi }}
+        run: |
+          node tools/codegen/dist/release-cli.js bump
+          version=$(node -p "require('./packages/core/package.json').version")
+          npm run generate
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit --quiet -m "chore(release): $version" -m "cloudapi $CLOUDAPI"
+          git branch release
+      - name: Packages missing from npm
+        if: steps.mode.outputs.mode != 'none'
+        run: node tools/codegen/dist/release-cli.js missing
       - name: Generated code matches cloudapi
+        if: steps.mode.outputs.mode == 'publish'
         run: |
           npm run generate
           git add --all
           git diff --cached --exit-code --stat
-      - run: npm test
-      - run: npm run examples
+      - if: steps.mode.outputs.mode != 'none'
+        run: npm run lint
+      - if: steps.mode.outputs.mode != 'none'
+        run: npm test
+      - if: steps.mode.outputs.mode != 'none'
+        run: npm run examples
+      - name: Bundle the release commit
+        if: steps.mode.outputs.mode == 'land'
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          git bundle create "$RUNNER_TEMP/release/release.bundle" release "^$GITHUB_SHA"
+      - name: Release notes
+        if: steps.mode.outputs.mode == 'publish'
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          node tools/codegen/dist/release-cli.js notes > "$RUNNER_TEMP/release/notes.md"
+          cat "$RUNNER_TEMP/release/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.mode.outputs.mode != 'none'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: ${{ runner.temp }}/release/
 
   smoke:
-    needs: check
+    needs: prepare
+    if: needs.prepare.outputs.mode != 'none'
     uses: ./.github/workflows/smoke.yml
+    with:
+      bundle: ${{ needs.prepare.outputs.mode == 'land' && 'release' || '' }}
     secrets:
       YC_SA_KEY: ${{ secrets.YC_SA_KEY }}
 
+  land:
+    needs: [prepare, smoke]
+    if: needs.prepare.outputs.mode == 'land' && !inputs.dry_run && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      # Fast-forward only: if main moved on, the push is rejected and the next run rebuilds.
+      - run: |
+          git fetch --quiet "$RUNNER_TEMP/release/release.bundle" release
+          git push origin "$(git rev-parse FETCH_HEAD):refs/heads/main"
+
   publish:
-    needs: [check, smoke]
+    needs: [prepare, smoke]
+    if: needs.prepare.outputs.mode == 'publish' && !inputs.dry_run && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -57,6 +171,10 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
       - name: Publish packages not yet on npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -71,10 +189,28 @@ jobs:
               npm publish "$dir" --tag "$tag" --provenance
             fi
           done
-      - name: Tag the release
+      - name: GitHub Release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./packages/core/package.json').version")
-          if ! git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
-            git tag "v$version"
-            git push origin "v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "skip v$version: tag exists"; exit 0
           fi
+          prerelease=; case "$version" in *-*) prerelease=--prerelease ;; esac
+          # shellcheck disable=SC2086
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" \
+            --notes-file "$RUNNER_TEMP/release/notes.md" $prerelease
+
+  attention:
+    needs: [prepare, land, publish]
+    if: always() && needs.prepare.outputs.stale == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report stale unreachable entries
+        env:
+          STALE: ${{ needs.prepare.outputs.stale_list }}
+        run: |
+          echo "::error::Stale unreachable entries in tools/codegen/endpoints/overrides.json; any release still went out; fix the file in a PR (RELEASING.md)"
+          printf '%s\n' "$STALE"
+          exit 1
