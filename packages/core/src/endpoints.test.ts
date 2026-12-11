@@ -49,6 +49,16 @@ test('static map: prefix walk to the first match, an id or an address', () => {
   assert.equal(r.route('constructor', 'M'), undefined);
 });
 
+test('the discovery service routes to discoveryUrl unless overridden', () => {
+  assert.deepEqual(resolver().route('yandex.cloud.endpoint.ApiEndpointService', 'List'), {
+    address: 'discovery.test:443',
+  });
+  const r = resolver({ overrides: { 'yandex.cloud': 'private:443' } });
+  assert.deepEqual(r.route('yandex.cloud.endpoint.ApiEndpointService', 'Get'), {
+    address: 'private:443',
+  });
+});
+
 test('require() names the method and hints at endpoints.overrides', () => {
   assert.throws(
     () => resolver().require('yandex.cloud.unknown.v1.S', 'M'),

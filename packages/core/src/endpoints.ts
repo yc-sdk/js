@@ -61,6 +61,8 @@ export class Resolver {
         best = prefix;
     }
     if (best !== undefined) return { address: this.#overrides[best] };
+    // Discovery itself is served at discoveryUrl, not through the map (§6.1 step 3).
+    if (matches(name, 'yandex.cloud.endpoint')) return { address: this.#discoveryUrl };
     for (
       let prefix = name;
       prefix;
