@@ -21,6 +21,7 @@
     "yandex.cloud.ai.vision.v2.ImageClassifierService": "UNIMPLEMENTED at every known address (2026-12-06)",
     "yandex.cloud.airflow.v1.MaintenanceService": "UNIMPLEMENTED at every known address (2026-12-06)",
     "yandex.cloud.baremetal.v2.extend.VirtualizationClusterService": "UNIMPLEMENTED at every known address (2026-12-06)",
+    "yandex.cloud.billing.v1.ProductPublicService": "UNIMPLEMENTED at every known address (2026-12-11)",
     "yandex.cloud.cic.v1.TrunkConnectionTicketService": "UNIMPLEMENTED at every known address (2026-12-06)",
     "yandex.cloud.clouddesktop": "UNIMPLEMENTED at every known address (2026-12-06)",
     "yandex.cloud.cloudregistry.v1.domain.DebianService": "UNIMPLEMENTED at every known address (2026-12-06)",
