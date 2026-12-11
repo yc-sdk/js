@@ -35,7 +35,7 @@ errors, retries and tracing: the [@yc-sdk/core README](packages/core/README.md).
 
 ## Versioning
 
-All packages share one version. A new minor `1.N.0` is published when cloudapi changes. As in the
+All packages share one version. A new minor `1.N.0` is published weekly when cloudapi, the endpoint data or the SDK itself changes. As in the
 Go SDK, breaking changes that come from the protos (a removed field, a renamed method) ship in minor
 releases; pin exact versions if that matters to you.
 

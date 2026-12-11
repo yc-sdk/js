@@ -1,18 +1,94 @@
 # Releasing
 
 All packages share one version, which the generator takes from `packages/core/package.json`. The
-Release workflow (`.github/workflows/release.yml`) publishes the version committed on `main`; it
-never bumps versions itself. Weekly automated releases are not set up yet.
+Release workflow (`.github/workflows/release.yml`) runs on Tuesdays at 06:17 and 07:17 UTC and on
+demand. Every run does exactly one step, chosen from `main` (the mode is shown as
+`### Release: <mode>` in the run summary):
+
+1. `publish`: the current version is not fully released (some package is missing on npm at that
+   version, or the tag `v<version>` is missing). The run checks and publishes the current commit
+   with provenance and creates the GitHub Release and tag. Packages already on npm are skipped.
+2. `land`: the version is fully released. The run updates cloudapi to its latest tag, runs
+   `npm run harvest` and `npm run generate`; if the shipped code (`packages/`, without tests)
+   differs from the tag `v<version>`, it bumps the minor, commits `chore(release): <version>`,
+   checks it, runs the live smoke and pushes the commit to `main`.
+3. `none`: nothing shipped changed. Nothing is committed or published.
+
+A landed commit is published by the next run, so that npm provenance points at the release commit
+itself. That is why the 07:17 run only publishes: it ships what the 06:17 run landed.
+
+## Release now
+
+Actions → Release → Run workflow on `main`. If the run landed a release commit (`Release: land`),
+run it again, or wait for the 07:17 run, to publish it.
+
+## Dry run
+
+The `dry_run` input runs the checks and the live smoke on any branch, and never lands or publishes:
+
+```sh
+gh workflow run release.yml --ref <branch> -f dry_run=true
+```
+
+## Major versions and prereleases
+
+The pipeline only bumps the minor. For a major version or a prerelease, bump in a pull request:
+
+```sh
+npm pkg set version=<version> -w packages/core
+npm run generate
+```
+
+The generator writes the version into every package and its `@yc-sdk/*` dependencies; CI checks
+that the committed result matches a fresh run. Merge, then Run workflow: the run sees an
+unreleased version and publishes it (dist-tag `next` for a prerelease such as `2.0.0-rc.0`,
+`latest` otherwise). In a prerelease the pipeline raises the rc number and never leaves the
+prerelease by itself: leave it with another bump pull request.
+
+## When a run is red
+
+| Cause                           | Job         | What to do                                                                                               |
+| ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| Resolve or probe gate failed    | `prepare`   | Fix `tools/codegen/endpoints/overrides.json` by the candidates in the output (PR); the next run releases |
+| Package missing on npm          | `prepare`   | See "A release that adds a package"                                                                      |
+| lint, test, examples            | `prepare`   | Investigate; usually a new construct in the protos, fix the generator in a PR                            |
+| Smoke                           | `smoke`     | Investigate; for a leaked network see "A leaked network"                                                 |
+| Push rejected (`main` moved on) | `land`      | Nothing: the next run rebuilds                                                                           |
+| Publish failed midway           | `publish`   | Rerun Release (published packages are skipped), or wait for the next run                                 |
+| Stale `unreachable` entries     | `attention` | Fix `overrides.json` as printed (PR). The release itself went out                                        |
+
+GitHub emails scheduled-run failures to the user who last changed the `cron` lines of the
+workflow. GitHub also disables scheduled workflows in a public repository after 60 days without
+repository activity; release commits keep it active.
+
+## A release that adds a package
+
+A new folder in cloudapi makes a new package. Trusted publishing can be configured only for a
+package that already exists on npm, so the run fails before smoke with `<name> is not on npm yet`,
+and nothing is landed or published until you do this, for each new name:
+
+```sh
+dir=$(mktemp -d) && cd "$dir"
+npm init -y >/dev/null && npm pkg set name=<name> version=0.0.0
+npm publish --access public   # asks for a one-time password
+# wait until https://registry.npmjs.org/<name> answers 200: a new package goes through npm checks, up to ~15 minutes
+npm trust github <name> --file release.yml --repo yc-sdk/js --allow-publish --yes
+npm access set mfa=publish <name>
+```
+
+Then, within two days (a trusted publisher configuration expires if it is not used for a
+successful publish), run Actions → Release → Run workflow twice: the first run lands the release,
+the second publishes it. The `0.0.0` placeholder exists so that every real version is published
+from CI with provenance. An expired configuration cannot be used or edited: list it with
+`npm trust list <name>`, revoke it with `npm trust revoke <name> --id=<trust-id>` and create it
+again.
 
 ## One-time setup
 
 ### npm
 
-1. Enable two-factor authentication on the npm account that owns the `yc-sdk` organization.
-2. Create a granular access token: packages and scopes, read and write, scope `@yc-sdk`; enable
-   "Bypass two-factor authentication"; expiration 7 days. Save it as the repository secret
-   `NPM_TOKEN`. It is needed for the first release only: trusted publishing can be configured only
-   for a package that already exists on npm.
+Enable two-factor authentication on the npm account that owns the `yc-sdk` organization. The
+workflow publishes through trusted publishing (OIDC) and needs no token.
 
 ### Yandex Cloud (live smoke)
 
@@ -25,91 +101,6 @@ never bumps versions itself. Weekly automated releases are not set up yet.
    the whole JSON as the repository secret `YC_SA_KEY`, then delete the file.
 4. Save the folder ID as the repository variable `YC_FOLDER_ID`.
 5. Run the Smoke workflow (Actions → Smoke → Run workflow) and check that it passes.
-
-## Releasing a version
-
-1. Bump the version in a pull request:
-
-   ```sh
-   npm pkg set version=<version> -w packages/core
-   npm run generate
-   ```
-
-   The generator writes the version into every package and its `@yc-sdk/*` dependencies; CI checks
-   that the committed result matches a fresh run.
-2. Merge, then run the Release workflow on `main` (Actions → Release → Run workflow). It runs the
-   checks and the live smoke, publishes every package not yet on npm with provenance (dist-tag
-   `next` for a prerelease such as `1.0.0-rc.0`, `latest` otherwise) and pushes the tag
-   `v<version>`.
-3. If publishing fails midway, run the workflow again: packages already published are skipped. A
-   published version cannot be republished; fix a broken release with a new version.
-
-## First release: 1.0.0-rc.0, 1.0.0-rc.1, 1.0.0
-
-1. Release `1.0.0-rc.0` as above. While the `NPM_TOKEN` secret exists, the workflow publishes with
-   it. npm sets `latest` on the first version of a new package even with `--tag next`, so
-   `1.0.0-rc.0` is also `latest` until `1.0.0`.
-2. Open the pull request that bumps the version to `1.0.0-rc.1` and get CI green, but do not merge
-   it yet.
-3. In one sitting: a new trusted publisher configuration expires if it is not used for a
-   successful publish within 2 days of creation, and the rest of the steps depend on it.
-   - Configure trusted publishing for every package (npm >= 11.15, `npm login`; the first call asks
-     for a one-time password, then npm offers to skip it for 5 minutes):
-
-     ```sh
-     for d in packages/*/; do
-       npm trust github "$(node -p "require('./${d}package.json').name")" \
-         --file release.yml --repo yc-sdk/js --allow-publish --yes
-       sleep 2
-     done
-     ```
-
-   - Delete the `NPM_TOKEN` repository secret, so that the workflow must use OIDC. Do not revoke
-     the token on npmjs.com yet.
-   - Merge the `1.0.0-rc.1` pull request and run the Release workflow: the first publish through
-     OIDC. If it fails on authentication, put the secret back to recover and investigate.
-
-   An expired configuration cannot be used or edited: list it with `npm trust list <package>`,
-   revoke it with `npm trust revoke <package> --id=<trust-id>` and create it again.
-4. Only after `1.0.0-rc.1` is published through OIDC: revoke the token on npmjs.com and disallow
-   token publishing:
-
-   ```sh
-   for d in packages/*/; do
-     npm access set mfa=publish "$(node -p "require('./${d}package.json').name")"
-   done
-   ```
-
-   After the first package, check on npmjs.com (package → Settings → Publishing access) that
-   "Require two-factor authentication and disallow tokens" is selected. The same page is the
-   fallback if the CLI asks for a one-time password per package or fails.
-5. Release `1.0.0` as above. The workflow publishes through OIDC, the path weekly releases will
-   use.
-6. Check in an empty directory:
-
-   ```sh
-   npm init -y && npm pkg set type=module && npm i @yc-sdk/core @yc-sdk/serverless
-   npm ls --omit=dev --all   # no axios, luxon, lodash, log4js, jsonwebtoken
-   npm audit signatures      # attestations verified
-   ```
-
-   The npm page of every package shows the provenance badge. Copy the quickstart from the README,
-   run `npm i @yc-sdk/core @yc-sdk/vpc` and run it against the test folder.
-
-## A release that adds a package
-
-Trusted publishing can be configured only for a package that already exists on npm. When
-`npm run generate` adds a package (a new folder in cloudapi), a Release without a token would
-publish the packages that sort before it and fail on the new one. Before running Release for such a
-version, create a granular token as in One-time setup and save it as `NPM_TOKEN` again. Packages
-with a trusted publisher publish through OIDC, the new one with the token, still with provenance
-(npm tries OIDC first and falls back to the token). Then configure the new package and delete the
-secret and revoke the token:
-
-```sh
-npm trust github <name> --file release.yml --repo yc-sdk/js --allow-publish --yes
-npm access set mfa=publish <name>
-```
 
 ## A leaked network
 
