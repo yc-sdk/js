@@ -3,8 +3,7 @@ name: Release
 # Weekly pipeline (design §3): every run does exactly one step: publish the version on main that is
 # not on npm yet, land a new release commit on main, or nothing. A landed commit is published by the
 # next run, so npm provenance points at the release commit itself. Rerun after a partial failure:
-# packages already published are skipped. Auth: the NPM_TOKEN secret while it exists (first
-# publish), npm trusted publishing (OIDC) once it is removed.
+# packages already published are skipped. Auth: npm trusted publishing (OIDC).
 on:
   schedule:
     - cron: "17 6 * * 2" # publish or land
@@ -55,6 +54,7 @@ jobs:
         run: |
           from=$(git -C cloudapi describe --tags --exact-match HEAD 2>/dev/null || git -C cloudapi rev-parse --short HEAD)
           to=$(git -C cloudapi for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' 'refs/tags/v*')
+          git -C cloudapi merge-base --is-ancestor HEAD "$to" || { echo "::error::cloudapi $to is not ahead of $from"; exit 1; }
           git -C cloudapi checkout --quiet "$to"
           echo "cloudapi=$from → $to" >> "$GITHUB_OUTPUT"
           set +e

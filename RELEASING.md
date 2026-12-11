@@ -20,7 +20,11 @@ itself. That is why the 07:17 run only publishes: it ships what the 06:17 run la
 ## Release now
 
 Actions → Release → Run workflow on `main`. If the run landed a release commit (`Release: land`),
-run it again, or wait for the 07:17 run, to publish it.
+run it again, or wait for the next scheduled run, to publish it. Start the second run after the
+first one has finished: a run dispatched while another is still running is queued with the old
+`main` SHA, rebuilds the land and its push is rejected. If a `land` run is not followed by a
+`publish` run (for example the 07:17 run started before the land finished and ended as `none`),
+Run workflow once more.
 
 ## Dry run
 
@@ -78,7 +82,7 @@ npm access set mfa=publish <name>
 
 Then, within two days (a trusted publisher configuration expires if it is not used for a
 successful publish), run Actions → Release → Run workflow twice: the first run lands the release,
-the second publishes it. The `0.0.0` placeholder exists so that every real version is published
+the second, started after the first one finishes, publishes it. The `0.0.0` placeholder exists so that every real version is published
 from CI with provenance. An expired configuration cannot be used or edited: list it with
 `npm trust list <name>`, revoke it with `npm trust revoke <name> --id=<trust-id>` and create it
 again.
