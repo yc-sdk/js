@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/iam",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Yandex Cloud SDK for Node.js: iam",
   "license": "MIT",
   "type": "module",
@@ -45,7 +45,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/access": "1.0.0-rc.1",
-    "@yc-sdk/core": "1.0.0-rc.1"
+    "@yc-sdk/access": "1.0.0",
+    "@yc-sdk/core": "1.0.0"
   }
 }

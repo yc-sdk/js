@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/smartcaptcha",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Yandex Cloud SDK for Node.js: smartcaptcha",
   "license": "MIT",
   "type": "module",
@@ -28,6 +28,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/core": "1.0.0-rc.1"
+    "@yc-sdk/core": "1.0.0"
   }
 }
