@@ -6,8 +6,10 @@ import {
   type Check,
   classify,
   decide,
+  exitCode,
   formatReport,
   type Kind,
+  type Outcome,
   pickMethod,
   runGate,
 } from './probe.js';
@@ -38,7 +40,7 @@ test('classify: status code × origin → verdict', () => {
 
 test('decide: verdict × unreachable → outcome', () => {
   assert.equal(decide('present', false), 'ok');
-  assert.equal(decide('present', true), 'warn');
+  assert.equal(decide('present', true), 'stale');
   assert.equal(decide('absent', false), 'fail');
   assert.equal(decide('absent', true), 'ok');
   assert.equal(decide('network', false), 'fail');
@@ -125,6 +127,8 @@ test('runGate: call kinds, outcomes and candidates against local servers', async
   const b = await serve([
     [definition('demo.v1.Gadgets', { Get: 'unary' }), S.UNAUTHENTICATED],
     [definition('demo.v1.Unmapped', { Get: 'unary' }), S.UNAUTHENTICATED],
+    [definition('demo.v1.Sleeping', { Get: 'unary' }), S.UNAUTHENTICATED],
+    [definition('demo.v1.Murky', { Get: 'unary' }), S.INTERNAL],
   ]);
   t.after(() => {
     a.server.forceShutdown();
@@ -156,10 +160,21 @@ test('runGate: call kinds, outcomes and candidates against local servers', async
       },
       at('demo.v1.Gone', 'Get', 'unary', '127.0.0.1:1'),
       at('demo.v1.Blocked', 'Get', 'unary', '127.0.0.1:1'),
+      { service: 'demo.v1.Sleeping', path: '/demo.v1.Sleeping/Get', kind: 'unary' },
+      { service: 'demo.v1.Dormant', path: '/demo.v1.Dormant/Get', kind: 'unary' },
+      { service: 'demo.v1.Murky', path: '/demo.v1.Murky/Get', kind: 'unary' },
     ],
     {
       creds: grpc.credentials.createInsecure(),
-      unreachable: (s) => ['demo.v1.Old', 'demo.v1.Revived', 'demo.v1.Blocked'].includes(s),
+      unreachable: (s) =>
+        [
+          'demo.v1.Old',
+          'demo.v1.Revived',
+          'demo.v1.Blocked',
+          'demo.v1.Sleeping',
+          'demo.v1.Dormant',
+          'demo.v1.Murky',
+        ].includes(s),
       candidates: [a.address, b.address],
       ids: (address) => (address === b.address ? ['gadgets'] : []),
       timeoutMs: 2000,
@@ -169,7 +184,10 @@ test('runGate: call kinds, outcomes and candidates against local servers', async
 
   assert.deepEqual(
     rows.map((r) => r.outcome),
-    ['ok', 'ok', 'ok', 'ok', 'fail', 'ok', 'warn', 'warn', 'warn', 'fail', 'fail', 'ok'],
+    [
+      ...['ok', 'ok', 'ok', 'ok', 'fail', 'ok', 'stale', 'warn', 'warn', 'fail', 'fail', 'ok'],
+      ...['stale', 'ok', 'ok'],
+    ],
   );
   const hint = `\n     candidates: ${b.address} (UNAUTHENTICATED) → id gadgets`;
   assert.equal(rows[4].note, `${a.address} → UNIMPLEMENTED${hint}`);
@@ -179,5 +197,16 @@ test('runGate: call kinds, outcomes and candidates against local servers', async
   assert.equal(rows[8].note, `${a.address} → UNAVAILABLE (inconclusive)`);
   assert.equal(rows[9].note, `no rule${hint}`);
   assert.equal(rows[10].note, '127.0.0.1:1 → UNAVAILABLE');
-  assert.equal(formatReport(rows).split('\n').at(-1), 'probe: 6 ok, 3 warn, 3 fail');
+  assert.equal(rows[12].note, `listed in unreachable, but answers${hint}`);
+  assert.equal(rows[13].note, 'listed in unreachable, answers nowhere');
+  assert.equal(rows[14].note, 'listed in unreachable, answers nowhere');
+  assert.equal(formatReport(rows).split('\n').at(-1), 'probe: 8 ok, 2 warn, 2 stale, 3 fail');
+});
+
+test('exitCode: fail wins, then stale', () => {
+  const row = (outcome: Outcome) => ({ service: 's', outcome, note: '' });
+  assert.equal(exitCode([]), 0);
+  assert.equal(exitCode([row('ok'), row('warn')]), 0);
+  assert.equal(exitCode([row('ok'), row('stale')]), 2);
+  assert.equal(exitCode([row('stale'), row('fail')]), 1);
 });

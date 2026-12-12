@@ -5,9 +5,12 @@ export type Kind = DescService['methods'][number]['methodKind'];
 
 /** What a status code says about the service at the address (design §6). */
 export type Verdict = 'present' | 'absent' | 'retry' | 'inconclusive';
-export type Outcome = 'ok' | 'warn' | 'fail';
+export type Outcome = 'ok' | 'warn' | 'stale' | 'fail';
 
-/** A service to check. No `address`: it failed the resolve gate, only candidates are searched. */
+/**
+ * A service to check. No `address`: it does not resolve. Covered by `unreachable`, candidates are
+ * searched for it coming back to life; otherwise it failed the resolve gate, with candidates as a hint.
+ */
 export interface Check {
   service: string;
   path: string;
@@ -60,7 +63,7 @@ export function decide(
   verdict: Exclude<Verdict, 'retry'> | 'network',
   unreachable: boolean,
 ): Outcome {
-  if (verdict === 'present') return unreachable ? 'warn' : 'ok';
+  if (verdict === 'present') return unreachable ? 'stale' : 'ok';
   if (verdict === 'absent') return unreachable ? 'ok' : 'fail';
   if (verdict === 'network') return unreachable ? 'ok' : 'fail';
   return 'warn';
@@ -128,7 +131,7 @@ export async function runGate(checks: Check[], o: GateOptions): Promise<Row[]> {
       await new Promise((r) => setTimeout(r, retries[i]));
     }
   };
-  const hint = async (c: Check) => {
+  const find = async (c: Check) => {
     const found = await pool(o.candidates, o.concurrency ?? 16, async (address) => {
       if (address === c.address) return undefined;
       const r = await probe(address, c, []);
@@ -136,12 +139,23 @@ export async function runGate(checks: Check[], o: GateOptions): Promise<Row[]> {
       const ids = o.ids(address);
       return `${address} (${grpc.status[r.code]})${ids.length ? ` → id ${ids.join(' | ')}` : ''}`;
     });
-    const list = found.filter((f) => f !== undefined);
-    return `\n     candidates: ${list.length ? list.join(', ') : 'none'}`;
+    return found.filter((f) => f !== undefined);
   };
+  const toHint = (list: string[]) => `\n     candidates: ${list.length ? list.join(', ') : 'none'}`;
+  const hint = async (c: Check) => toHint(await find(c));
   try {
     return await pool(checks, o.concurrency ?? 16, async (c): Promise<Row> => {
       if (c.address === undefined) {
+        if (o.unreachable(c.service)) {
+          const list = await find(c);
+          return list.length
+            ? {
+                service: c.service,
+                outcome: 'stale',
+                note: `listed in unreachable, but answers${toHint(list)}`,
+              }
+            : { service: c.service, outcome: 'ok', note: 'listed in unreachable, answers nowhere' };
+        }
         return { service: c.service, outcome: 'fail', note: `${c.reason}${await hint(c)}` };
       }
       const r = await probe(c.address, c, delays);
@@ -164,8 +178,16 @@ export function formatReport(rows: Row[]): string {
   const lines = rows
     .filter((r) => r.outcome !== 'ok')
     .map((r) => `${r.outcome.toUpperCase()} ${r.service}: ${r.note}`);
-  lines.push(`probe: ${count('ok')} ok, ${count('warn')} warn, ${count('fail')} fail`);
+  lines.push(
+    `probe: ${count('ok')} ok, ${count('warn')} warn, ${count('stale')} stale, ${count('fail')} fail`,
+  );
   return lines.join('\n');
+}
+
+/** Process exit code of a harvest: 1 on any `fail`, else 2 on any `stale`, else 0. */
+export function exitCode(rows: Row[]): 0 | 1 | 2 {
+  if (rows.some((r) => r.outcome === 'fail')) return 1;
+  return rows.some((r) => r.outcome === 'stale') ? 2 : 0;
 }
 
 /** Maps `items` with at most `n` calls in flight; keeps the order. */

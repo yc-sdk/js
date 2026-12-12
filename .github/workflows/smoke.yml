@@ -5,6 +5,11 @@ name: Smoke
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      bundle:
+        description: Artifact with the release commit to check instead of the commit of the run
+        type: string
+        default: ""
     secrets:
       YC_SA_KEY:
         required: true
@@ -23,6 +28,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - if: inputs.bundle != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.bundle }}
+          path: ${{ runner.temp }}/release
+      - if: inputs.bundle != ''
+        run: |
+          git fetch --quiet "$RUNNER_TEMP/release/release.bundle" release
+          git checkout --quiet --detach FETCH_HEAD
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*

@@ -15,9 +15,10 @@ import {
   toJson,
   walk,
 } from './endpoints.js';
-import { type Check, formatReport, pickMethod, runGate } from './probe.js';
+import { type Check, exitCode, formatReport, pickMethod, runGate } from './probe.js';
 
 // `npm run harvest` (endpoint data design §4): the only step that goes to the network.
+// Exit code: 0 clean, 1 a probe failed, 2 no failures but stale `unreachable` entries.
 const GO_MAP =
   'https://raw.githubusercontent.com/yandex-cloud/go-sdk/v2/services/endpoints/dynamic_endpoints.go';
 const DISCOVERY = 'api.cloud.yandex.net:443';
@@ -48,7 +49,12 @@ try {
   );
   const reasons = new Map(data.unresolved.map((u) => [u.service, u.reason]));
   const checks: Check[] = services
-    .filter((s) => data.addresses.has(s.typeName) || reasons.has(s.typeName))
+    .filter(
+      (s) =>
+        data.addresses.has(s.typeName) ||
+        reasons.has(s.typeName) ||
+        walk(s.typeName, overrides.unreachable) !== undefined,
+    )
     .map((s) => ({
       service: s.typeName,
       ...pickMethod(s),
@@ -72,7 +78,7 @@ try {
   console.log(report);
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) appendFileSync(summary, `### Endpoint probe\n\n\`\`\`\n${report}\n\`\`\`\n`);
-  if (rows.some((r) => r.outcome === 'fail')) process.exitCode = 1;
+  process.exitCode = exitCode(rows);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
