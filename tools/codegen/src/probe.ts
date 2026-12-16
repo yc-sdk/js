@@ -5,7 +5,7 @@ export type Kind = DescService['methods'][number]['methodKind'];
 
 /** What a status code says about the service at the address (design §6). */
 export type Verdict = 'present' | 'absent' | 'retry' | 'inconclusive';
-export type Outcome = 'ok' | 'warn' | 'stale' | 'fail';
+export type Outcome = 'ok' | 'warn' | 'stale' | 'missing' | 'fail';
 
 /**
  * A service to check. No `address`: it does not resolve. Covered by `unreachable`, candidates are
@@ -17,6 +17,8 @@ export interface Check {
   kind: Kind;
   address?: string;
   reason?: string;
+  /** The address before this harvest, if the service resolved then. */
+  before?: string;
 }
 
 export interface Row {
@@ -58,15 +60,20 @@ export function classify(code: grpc.status, fromServer: boolean): Verdict {
   }
 }
 
-/** `network`: still `retry` after every retry. Listed in `unreachable` accepts any failure. */
+/**
+ * `network`: still `retry` after every retry. Listed in `unreachable` accepts any failure.
+ * `moved`: this harvest changed the address. Only then is a failure `fail`; otherwise it is
+ * `missing`: an `unreachable` entry for it would not change the generated code.
+ */
 export function decide(
   verdict: Exclude<Verdict, 'retry'> | 'network',
   unreachable: boolean,
+  moved: boolean,
 ): Outcome {
   if (verdict === 'present') return unreachable ? 'stale' : 'ok';
-  if (verdict === 'absent') return unreachable ? 'ok' : 'fail';
-  if (verdict === 'network') return unreachable ? 'ok' : 'fail';
-  return 'warn';
+  if (verdict === 'inconclusive') return 'warn';
+  if (unreachable) return 'ok';
+  return moved ? 'fail' : 'missing';
 }
 
 /** The first unary method in declaration order, else the first method. */
@@ -156,15 +163,18 @@ export async function runGate(checks: Check[], o: GateOptions): Promise<Row[]> {
               }
             : { service: c.service, outcome: 'ok', note: 'listed in unreachable, answers nowhere' };
         }
-        return { service: c.service, outcome: 'fail', note: `${c.reason}${await hint(c)}` };
+        const was = c.before === undefined ? '' : ` (was ${c.before})`;
+        return { service: c.service, outcome: 'fail', note: `${c.reason}${was}${await hint(c)}` };
       }
       const r = await probe(c.address, c, delays);
       const unreachable = o.unreachable(c.service);
-      const outcome = decide(r.verdict, unreachable);
+      const moved = c.before !== undefined && c.before !== c.address;
+      const outcome = decide(r.verdict, unreachable, moved);
       let note = `${c.address} → ${grpc.status[r.code]}`;
       if (r.verdict === 'present' && unreachable) note += ' (listed in unreachable, but answers)';
       if (r.verdict === 'inconclusive') note += ' (inconclusive)';
-      if (outcome === 'fail' && r.verdict === 'absent') note += await hint(c);
+      if (outcome === 'fail') note += ` (was ${c.before})`;
+      if (outcome !== 'ok' && r.verdict === 'absent') note += await hint(c);
       return { service: c.service, outcome, note };
     });
   } finally {
@@ -179,15 +189,16 @@ export function formatReport(rows: Row[]): string {
     .filter((r) => r.outcome !== 'ok')
     .map((r) => `${r.outcome.toUpperCase()} ${r.service}: ${r.note}`);
   lines.push(
-    `probe: ${count('ok')} ok, ${count('warn')} warn, ${count('stale')} stale, ${count('fail')} fail`,
+    `probe: ${count('ok')} ok, ${count('warn')} warn, ${count('stale')} stale, ` +
+      `${count('missing')} missing, ${count('fail')} fail`,
   );
   return lines.join('\n');
 }
 
-/** Process exit code of a harvest: 1 on any `fail`, else 2 on any `stale`, else 0. */
+/** Process exit code of a harvest: 1 on any `fail`, else 2 on any `stale` or `missing`, else 0. */
 export function exitCode(rows: Row[]): 0 | 1 | 2 {
   if (rows.some((r) => r.outcome === 'fail')) return 1;
-  return rows.some((r) => r.outcome === 'stale') ? 2 : 0;
+  return rows.some((r) => r.outcome === 'stale' || r.outcome === 'missing') ? 2 : 0;
 }
 
 /** Maps `items` with at most `n` calls in flight; keeps the order. */

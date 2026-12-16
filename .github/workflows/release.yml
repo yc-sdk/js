@@ -32,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
-      stale: ${{ steps.refresh.outputs.stale }}
-      stale_list: ${{ steps.refresh.outputs.stale_list }}
+      attention: ${{ steps.refresh.outputs.attention }}
+      attention_list: ${{ steps.refresh.outputs.attention_list }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,10 +62,10 @@ jobs:
           code=${PIPESTATUS[0]}
           set -e
           case $code in
-            0) echo stale=false >> "$GITHUB_OUTPUT" ;;
-            2) echo stale=true >> "$GITHUB_OUTPUT"
-               { echo 'stale_list<<EOF'
-                 awk '/^STALE /{p=1; print; next} p && /^     /{print; next} {p=0}' "$RUNNER_TEMP/harvest.log"
+            0) echo attention=false >> "$GITHUB_OUTPUT" ;;
+            2) echo attention=true >> "$GITHUB_OUTPUT"
+               { echo 'attention_list<<EOF'
+                 awk '/^(STALE|MISSING) /{p=1; print; next} p && /^     /{print; next} {p=0}' "$RUNNER_TEMP/harvest.log"
                  echo EOF; } >> "$GITHUB_OUTPUT" ;;
             *) exit "$code" ;;
           esac
@@ -204,13 +204,13 @@ jobs:
 
   attention:
     needs: [prepare, land, publish]
-    if: always() && needs.prepare.outputs.stale == 'true'
+    if: always() && needs.prepare.outputs.attention == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Report stale unreachable entries
+      - name: Report stale unreachable entries and missing services
         env:
-          STALE: ${{ needs.prepare.outputs.stale_list }}
+          LIST: ${{ needs.prepare.outputs.attention_list }}
         run: |
-          echo "::error::Stale unreachable entries in tools/codegen/endpoints/overrides.json; any release still went out; fix the file in a PR (RELEASING.md)"
-          printf '%s\n' "$STALE"
+          echo "::error::tools/codegen/endpoints/overrides.json is out of date (stale unreachable entries or missing services); any release still went out; fix the file in a PR (RELEASING.md)"
+          printf '%s\n' "$LIST"
           exit 1

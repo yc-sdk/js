@@ -51,15 +51,15 @@ prerelease by itself: leave it with another bump pull request.
 
 ## When a run is red
 
-| Cause                           | Job         | What to do                                                                                               |
-| ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| Resolve or probe gate failed    | `prepare`   | Fix `tools/codegen/endpoints/overrides.json` by the candidates in the output (PR); the next run releases |
-| Package missing on npm          | `prepare`   | See "A release that adds a package"                                                                      |
-| lint, test, examples            | `prepare`   | Investigate; usually a new construct in the protos, fix the generator in a PR                            |
-| Smoke                           | `smoke`     | Investigate; for a leaked network see "A leaked network"                                                 |
-| Push rejected (`main` moved on) | `land`      | Nothing: the next run rebuilds                                                                           |
-| Publish failed midway           | `publish`   | Rerun Release (published packages are skipped), or wait for the next run                                 |
-| Stale `unreachable` entries     | `attention` | Fix `overrides.json` as printed (PR). The release itself went out                                        |
+| Cause                           | Job         | What to do                                                                                                                                                                         |
+| ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resolve gate or probe `FAIL`    | `prepare`   | Fix `tools/codegen/endpoints/overrides.json` by the candidates in the output (PR); the next run releases                                                                           |
+| Package missing on npm          | `prepare`   | See "A release that adds a package"                                                                                                                                                |
+| lint, test, examples            | `prepare`   | Investigate; usually a new construct in the protos, fix the generator in a PR                                                                                                      |
+| Smoke                           | `smoke`     | Investigate; for a leaked network see "A leaked network"                                                                                                                           |
+| Push rejected (`main` moved on) | `land`      | Nothing: the next run rebuilds                                                                                                                                                     |
+| Publish failed midway           | `publish`   | Rerun Release (published packages are skipped), or wait for the next run                                                                                                           |
+| Probe `STALE` or `MISSING`      | `attention` | Fix `overrides.json` as printed (PR); for `MISSING` (usually protos published before the service), an `unreachable` entry or a rule by the candidates. The release itself went out |
 
 GitHub emails scheduled-run failures to the user who last changed the `cron` lines of the
 workflow. GitHub also disables scheduled workflows in a public repository after 60 days without
