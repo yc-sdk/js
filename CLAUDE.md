@@ -40,9 +40,11 @@ Every implementer and reviewer subagent prompt MUST include this section verbati
   the `ApiEndpointService.List` snapshot into `tools/codegen/endpoints/harvested.json`, then probes
   every service unauthenticated at its resolved address (`UNIMPLEMENTED` = not there). Fix
   failures in `tools/codegen/endpoints/overrides.json` by the printed candidates, then run
-  `npm run generate`. Exit code 2: no failures, but stale `unreachable` entries (`STALE` lines: the
-  service answers); the release still goes out, the Release run goes red after it. Fix them in
-  `overrides.json` the same way
+  `npm run generate`. A service fails (exit code 1) only if it does not resolve or the harvest moved
+  it to an address without it.
+  Exit code 2: stale `unreachable` entries (`STALE` lines: the service answers) or services missing
+  at an unchanged address (`MISSING` lines); the release still goes out, the Release run goes red
+  after it. Fix them in `overrides.json` the same way
 - `npm run examples`: consumer checks; run `npm run build` first. Packs every package, installs the
   tarballs with `examples/` into a temporary directory outside the repository (inside it, resolution
   falls back to the workspace symlinks and hides broken `exports`), then typechecks the examples and

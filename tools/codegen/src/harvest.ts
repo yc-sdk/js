@@ -18,7 +18,8 @@ import {
 import { type Check, exitCode, formatReport, pickMethod, runGate } from './probe.js';
 
 // `npm run harvest` (endpoint data design §4): the only step that goes to the network.
-// Exit code: 0 clean, 1 a probe failed, 2 no failures but stale `unreachable` entries.
+// Exit code: 0 clean, 1 a probe failed, 2 no failures but stale `unreachable` entries or missing
+// services.
 const GO_MAP =
   'https://raw.githubusercontent.com/yandex-cloud/go-sdk/v2/services/endpoints/dynamic_endpoints.go';
 const DISCOVERY = 'api.cloud.yandex.net:443';
@@ -28,6 +29,8 @@ const dir = join(root, 'tools/codegen/endpoints');
 const tmp = mkdtempSync(join(tmpdir(), 'yc-harvest-'));
 try {
   const registry = loadRegistry(buildCloudapi(root, tmp));
+  const file = join(dir, 'harvested.json');
+  const previous: Harvested = JSON.parse(readFileSync(file, 'utf8'));
   const creds = grpc.credentials.createSsl();
 
   const res = await fetch(GO_MAP);
@@ -36,17 +39,17 @@ try {
     map: parseGoMap(await res.text()),
     snapshot: await listEndpoints(registry, creds),
   };
-  writeFileSync(join(dir, 'harvested.json'), toJson(harvested));
+  writeFileSync(file, toJson(harvested));
   const counts = `${Object.keys(harvested.map).length} prefix rules`;
   console.log(`harvest: ${counts}, ${Object.keys(harvested.snapshot).length} endpoint ids`);
 
   const overrides = parseOverrides(readFileSync(join(dir, 'overrides.json'), 'utf8'));
   const services = cloudServices(registry);
-  const data = buildEndpointData(
-    services.map((s) => s.typeName),
-    harvested,
-    overrides,
-  );
+  const names = services.map((s) => s.typeName);
+  const data = buildEndpointData(names, harvested, overrides);
+  // A service this harvest moved, and nothing else, fails the probe gate (probe.ts `decide`).
+  // Moved relative to the file on disk: the committed one in CI, the last run's on a rerun.
+  const before = buildEndpointData(names, previous, overrides).addresses;
   const reasons = new Map(data.unresolved.map((u) => [u.service, u.reason]));
   const checks: Check[] = services
     .filter(
@@ -60,6 +63,7 @@ try {
       ...pickMethod(s),
       address: data.addresses.get(s.typeName),
       reason: reasons.get(s.typeName),
+      before: before.get(s.typeName),
     }));
   const statics = Object.values(overrides.prefixes).filter((v) => v.includes(':'));
   const candidates = [...new Set([...Object.values(harvested.snapshot), ...statics])].sort();
