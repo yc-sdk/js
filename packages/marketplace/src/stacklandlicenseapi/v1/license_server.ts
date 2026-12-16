@@ -32,7 +32,7 @@ export interface LicenseServer {
   /** License server CA certificate */
   lsCaCertificate: string;
   /**
-   * Private key for the license server. Populated only in Create and Register
+   * Private key for the license server. Populated only in Create, ImportServer and Register
    * operation responses; GetLicenseServer and ListLicenseServers omit it.
    */
   lsPrivateKey: string;

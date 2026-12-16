@@ -133,6 +133,15 @@ export interface CreateApplicationRequest {
     | undefined;
   /** Resource labels as key:value pairs. */
   labels: { [key: string]: string };
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Optional URL used by SP to redirect the user to after successful authentication. */
+  targetLinkUri: string;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface CreateApplicationRequest_LabelsEntry {
@@ -174,6 +183,15 @@ export interface UpdateApplicationRequest {
     | undefined;
   /** Resource labels as key:value pairs. */
   labels: { [key: string]: string };
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Optional URL used by SP to redirect the user to after successful authentication. */
+  targetLinkUri: string;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface UpdateApplicationRequest_LabelsEntry {
@@ -551,6 +569,9 @@ function createBaseCreateApplicationRequest(): CreateApplicationRequest {
     groupClaimsSettings: undefined,
     clientGrant: undefined,
     labels: {},
+    visibleInMyApps: false,
+    targetLinkUri: "",
+    displayName: "",
   };
 }
 
@@ -574,6 +595,15 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
     globalThis.Object.entries(message.labels).forEach(([key, value]: [string, string]) => {
       CreateApplicationRequest_LabelsEntry.encode({ key: key as any, value }, writer.uint32(50).fork()).join();
     });
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(56).bool(message.visibleInMyApps);
+    }
+    if (message.targetLinkUri !== "") {
+      writer.uint32(66).string(message.targetLinkUri);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(74).string(message.displayName);
+    }
     return writer;
   },
 
@@ -641,6 +671,30 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
             }
             continue;
           }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.targetLinkUri = reader.string();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -676,6 +730,9 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
       },
       {},
     );
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.targetLinkUri = object.targetLinkUri ?? "";
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -815,6 +872,9 @@ function createBaseUpdateApplicationRequest(): UpdateApplicationRequest {
     groupClaimsSettings: undefined,
     clientGrant: undefined,
     labels: {},
+    visibleInMyApps: false,
+    targetLinkUri: "",
+    displayName: "",
   };
 }
 
@@ -841,6 +901,15 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
     globalThis.Object.entries(message.labels).forEach(([key, value]: [string, string]) => {
       UpdateApplicationRequest_LabelsEntry.encode({ key: key as any, value }, writer.uint32(58).fork()).join();
     });
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(64).bool(message.visibleInMyApps);
+    }
+    if (message.targetLinkUri !== "") {
+      writer.uint32(74).string(message.targetLinkUri);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(82).string(message.displayName);
+    }
     return writer;
   },
 
@@ -916,6 +985,30 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
             }
             continue;
           }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.targetLinkUri = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -952,6 +1045,9 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
       },
       {},
     );
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.targetLinkUri = object.targetLinkUri ?? "";
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -3876,6 +3972,9 @@ export declare namespace CreateApplicationRequest {
     groupClaimsSettings?: GroupClaimsSettings.Input;
     clientGrant?: ClientGrant.Input;
     labels?: { [key: string]: string };
+    visibleInMyApps?: boolean;
+    targetLinkUri?: string;
+    displayName?: string;
   };
 }
 
@@ -3894,6 +3993,9 @@ export declare namespace UpdateApplicationRequest {
     groupClaimsSettings?: GroupClaimsSettings.Input;
     clientGrant?: ClientGrant.Input;
     labels?: { [key: string]: string };
+    visibleInMyApps?: boolean;
+    targetLinkUri?: string;
+    displayName?: string;
   };
 }
 

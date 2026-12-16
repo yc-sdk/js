@@ -154,6 +154,58 @@ export function currencyToNumber(object: Currency): number {
   }
 }
 
+/** Enum for supported ordering modes */
+export const OrderingMode = {
+  /** ORDERING_MODE_UNSPECIFIED - Unspecified ordering mode. */
+  ORDERING_MODE_UNSPECIFIED: "ORDERING_MODE_UNSPECIFIED",
+  /** ORDERING_MODE_ASC - ascending order */
+  ORDERING_MODE_ASC: "ORDERING_MODE_ASC",
+  /** ORDERING_MODE_DESC - descending order */
+  ORDERING_MODE_DESC: "ORDERING_MODE_DESC",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type OrderingMode = typeof OrderingMode[keyof typeof OrderingMode];
+
+export namespace OrderingMode {
+  export type ORDERING_MODE_UNSPECIFIED = typeof OrderingMode.ORDERING_MODE_UNSPECIFIED;
+  export type ORDERING_MODE_ASC = typeof OrderingMode.ORDERING_MODE_ASC;
+  export type ORDERING_MODE_DESC = typeof OrderingMode.ORDERING_MODE_DESC;
+  export type UNRECOGNIZED = typeof OrderingMode.UNRECOGNIZED;
+}
+
+export function orderingModeFromJSON(object: any): OrderingMode {
+  switch (object) {
+    case 0:
+    case "ORDERING_MODE_UNSPECIFIED":
+      return OrderingMode.ORDERING_MODE_UNSPECIFIED;
+    case 1:
+    case "ORDERING_MODE_ASC":
+      return OrderingMode.ORDERING_MODE_ASC;
+    case 2:
+    case "ORDERING_MODE_DESC":
+      return OrderingMode.ORDERING_MODE_DESC;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return OrderingMode.UNRECOGNIZED;
+  }
+}
+
+export function orderingModeToNumber(object: OrderingMode): number {
+  switch (object) {
+    case OrderingMode.ORDERING_MODE_UNSPECIFIED:
+      return 0;
+    case OrderingMode.ORDERING_MODE_ASC:
+      return 1;
+    case OrderingMode.ORDERING_MODE_DESC:
+      return 2;
+    case OrderingMode.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 /**
  * StringDecimal representation for financial values
  * Used to ensure precise handling of monetary values

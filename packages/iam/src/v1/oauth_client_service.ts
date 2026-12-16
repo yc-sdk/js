@@ -107,6 +107,8 @@ export interface CreateOAuthClientRequest {
   profileId: string;
   /** Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow. */
   pkceRequired: boolean;
+  /** URI where third-party initiated login requests are sent to the oauth client. */
+  initiateLoginUri: string;
 }
 
 export interface UpdateOAuthClientRequest {
@@ -134,6 +136,8 @@ export interface UpdateOAuthClientRequest {
   postLogoutRedirectUris: string[];
   /** Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow. */
   pkceRequired: boolean;
+  /** URI where third-party initiated login requests are sent to the oauth client. */
+  initiateLoginUri: string;
 }
 
 export interface DeleteOAuthClientRequest {
@@ -688,6 +692,7 @@ function createBaseCreateOAuthClientRequest(): CreateOAuthClientRequest {
     postLogoutRedirectUris: [],
     profileId: "",
     pkceRequired: false,
+    initiateLoginUri: "",
   };
 }
 
@@ -716,6 +721,9 @@ export const CreateOAuthClientRequest: MessageFns<CreateOAuthClientRequest> = {
     }
     if (message.pkceRequired !== false) {
       writer.uint32(48).bool(message.pkceRequired);
+    }
+    if (message.initiateLoginUri !== "") {
+      writer.uint32(74).string(message.initiateLoginUri);
     }
     return writer;
   },
@@ -797,6 +805,14 @@ export const CreateOAuthClientRequest: MessageFns<CreateOAuthClientRequest> = {
             message.pkceRequired = reader.bool();
             continue;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.initiateLoginUri = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -822,6 +838,7 @@ export const CreateOAuthClientRequest: MessageFns<CreateOAuthClientRequest> = {
     message.postLogoutRedirectUris = object.postLogoutRedirectUris?.map((e) => e) || [];
     message.profileId = object.profileId ?? "";
     message.pkceRequired = object.pkceRequired ?? false;
+    message.initiateLoginUri = object.initiateLoginUri ?? "";
     return message;
   },
 };
@@ -836,6 +853,7 @@ function createBaseUpdateOAuthClientRequest(): UpdateOAuthClientRequest {
     authenticationMethods: [],
     postLogoutRedirectUris: [],
     pkceRequired: false,
+    initiateLoginUri: "",
   };
 }
 
@@ -864,6 +882,9 @@ export const UpdateOAuthClientRequest: MessageFns<UpdateOAuthClientRequest> = {
     }
     if (message.pkceRequired !== false) {
       writer.uint32(48).bool(message.pkceRequired);
+    }
+    if (message.initiateLoginUri !== "") {
+      writer.uint32(74).string(message.initiateLoginUri);
     }
     return writer;
   },
@@ -945,6 +966,14 @@ export const UpdateOAuthClientRequest: MessageFns<UpdateOAuthClientRequest> = {
             message.pkceRequired = reader.bool();
             continue;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.initiateLoginUri = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -970,6 +999,7 @@ export const UpdateOAuthClientRequest: MessageFns<UpdateOAuthClientRequest> = {
     message.authenticationMethods = object.authenticationMethods?.map((e) => e) || [];
     message.postLogoutRedirectUris = object.postLogoutRedirectUris?.map((e) => e) || [];
     message.pkceRequired = object.pkceRequired ?? false;
+    message.initiateLoginUri = object.initiateLoginUri ?? "";
     return message;
   },
 };
@@ -1539,6 +1569,7 @@ export declare namespace CreateOAuthClientRequest {
     postLogoutRedirectUris?: string[];
     profileId?: string;
     pkceRequired?: boolean;
+    initiateLoginUri?: string;
   };
 }
 
@@ -1552,6 +1583,7 @@ export declare namespace UpdateOAuthClientRequest {
     authenticationMethods?: string[];
     postLogoutRedirectUris?: string[];
     pkceRequired?: boolean;
+    initiateLoginUri?: string;
   };
 }
 

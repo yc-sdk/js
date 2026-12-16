@@ -292,14 +292,6 @@ export interface Source {
   containerRegistry?:
     | ContainerRegistry
     | undefined;
-  /** IoT Core source: fires on matching IoT Core messages. */
-  iotMessage?:
-    | IoTMessage
-    | undefined;
-  /** IoT Core Broker source: fires on matching IoT Core Broker messages. */
-  iotBrokerMessage?:
-    | IoTBrokerMessage
-    | undefined;
   /** Telegram source: fires on Telegram bot updates. */
   telegramMessage?:
     | TelegramMessage
@@ -432,28 +424,6 @@ export interface Logging {
   /** Logging levels to filter log events. */
   levels: LogLevel_Level[];
   /** Batch settings for accumulating log events. */
-  batchSettings: BatchSettings | undefined;
-}
-
-/** Triggers on IoT Core events matching the specified filters. */
-export interface IoTMessage {
-  /** ID of the IoT Core registry. */
-  registryId: string;
-  /** ID of the IoT Core device in the registry. */
-  deviceId: string;
-  /** MQTT topic whose messages activate the trigger. */
-  mqttTopic: string;
-  /** Batch settings for processing events. */
-  batchSettings: BatchSettings | undefined;
-}
-
-/** Triggers on IoT Core Broker events matching the specified filters. */
-export interface IoTBrokerMessage {
-  /** ID of the IoT Core broker. */
-  brokerId: string;
-  /** MQTT topic whose messages activate the trigger. */
-  mqttTopic: string;
-  /** Batch settings for processing events. */
   batchSettings: BatchSettings | undefined;
 }
 
@@ -980,8 +950,6 @@ function createBaseSource(): Source {
     logging: undefined,
     objectStorage: undefined,
     containerRegistry: undefined,
-    iotMessage: undefined,
-    iotBrokerMessage: undefined,
     telegramMessage: undefined,
     yandexMessenger: undefined,
     maxMessage: undefined,
@@ -1015,12 +983,6 @@ export const Source: MessageFns<Source> = {
     }
     if (message.containerRegistry !== undefined) {
       ContainerRegistry.encode(message.containerRegistry, writer.uint32(74).fork()).join();
-    }
-    if (message.iotMessage !== undefined) {
-      IoTMessage.encode(message.iotMessage, writer.uint32(90).fork()).join();
-    }
-    if (message.iotBrokerMessage !== undefined) {
-      IoTBrokerMessage.encode(message.iotBrokerMessage, writer.uint32(98).fork()).join();
     }
     if (message.telegramMessage !== undefined) {
       TelegramMessage.encode(message.telegramMessage, writer.uint32(106).fork()).join();
@@ -1117,22 +1079,6 @@ export const Source: MessageFns<Source> = {
             message.containerRegistry = ContainerRegistry.decode(reader, reader.uint32());
             continue;
           }
-          case 11: {
-            if (tag !== 90) {
-              break;
-            }
-
-            message.iotMessage = IoTMessage.decode(reader, reader.uint32());
-            continue;
-          }
-          case 12: {
-            if (tag !== 98) {
-              break;
-            }
-
-            message.iotBrokerMessage = IoTBrokerMessage.decode(reader, reader.uint32());
-            continue;
-          }
           case 13: {
             if (tag !== 106) {
               break;
@@ -1205,12 +1151,6 @@ export const Source: MessageFns<Source> = {
       : undefined;
     message.containerRegistry = (object.containerRegistry !== undefined && object.containerRegistry !== null)
       ? ContainerRegistry.fromPartial(object.containerRegistry)
-      : undefined;
-    message.iotMessage = (object.iotMessage !== undefined && object.iotMessage !== null)
-      ? IoTMessage.fromPartial(object.iotMessage)
-      : undefined;
-    message.iotBrokerMessage = (object.iotBrokerMessage !== undefined && object.iotBrokerMessage !== null)
-      ? IoTBrokerMessage.fromPartial(object.iotBrokerMessage)
       : undefined;
     message.telegramMessage = (object.telegramMessage !== undefined && object.telegramMessage !== null)
       ? TelegramMessage.fromPartial(object.telegramMessage)
@@ -1998,180 +1938,6 @@ export const Logging: MessageFns<Logging> = {
     message.resourceId = object.resourceId?.map((e) => e) || [];
     message.streamName = object.streamName?.map((e) => e) || [];
     message.levels = object.levels?.map((e) => e) || [];
-    message.batchSettings = (object.batchSettings !== undefined && object.batchSettings !== null)
-      ? BatchSettings.fromPartial(object.batchSettings)
-      : undefined;
-    return message;
-  },
-};
-
-function createBaseIoTMessage(): IoTMessage {
-  return { registryId: "", deviceId: "", mqttTopic: "", batchSettings: undefined };
-}
-
-export const IoTMessage: MessageFns<IoTMessage> = {
-  encode(message: IoTMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.registryId !== "") {
-      writer.uint32(10).string(message.registryId);
-    }
-    if (message.deviceId !== "") {
-      writer.uint32(18).string(message.deviceId);
-    }
-    if (message.mqttTopic !== "") {
-      writer.uint32(26).string(message.mqttTopic);
-    }
-    if (message.batchSettings !== undefined) {
-      BatchSettings.encode(message.batchSettings, writer.uint32(34).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): IoTMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
-    if (previousRecursionDepth >= 100) {
-      throw new globalThis.Error("protobuf decode recursion limit exceeded");
-    }
-    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
-    try {
-      const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseIoTMessage();
-      while (reader.pos < end) {
-        const tag = reader.uint32();
-        switch (tag >>> 3) {
-          case 1: {
-            if (tag !== 10) {
-              break;
-            }
-
-            message.registryId = reader.string();
-            continue;
-          }
-          case 2: {
-            if (tag !== 18) {
-              break;
-            }
-
-            message.deviceId = reader.string();
-            continue;
-          }
-          case 3: {
-            if (tag !== 26) {
-              break;
-            }
-
-            message.mqttTopic = reader.string();
-            continue;
-          }
-          case 4: {
-            if (tag !== 34) {
-              break;
-            }
-
-            message.batchSettings = BatchSettings.decode(reader, reader.uint32());
-            continue;
-          }
-        }
-        if ((tag & 7) === 4 || tag === 0) {
-          break;
-        }
-        reader.skip(tag & 7);
-      }
-      return message;
-    } finally {
-      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
-    }
-  },
-
-  create<I extends Exact<DeepPartial<IoTMessage>, I>>(base?: I): IoTMessage {
-    return IoTMessage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<IoTMessage>, I>>(object: I): IoTMessage {
-    const message = createBaseIoTMessage();
-    message.registryId = object.registryId ?? "";
-    message.deviceId = object.deviceId ?? "";
-    message.mqttTopic = object.mqttTopic ?? "";
-    message.batchSettings = (object.batchSettings !== undefined && object.batchSettings !== null)
-      ? BatchSettings.fromPartial(object.batchSettings)
-      : undefined;
-    return message;
-  },
-};
-
-function createBaseIoTBrokerMessage(): IoTBrokerMessage {
-  return { brokerId: "", mqttTopic: "", batchSettings: undefined };
-}
-
-export const IoTBrokerMessage: MessageFns<IoTBrokerMessage> = {
-  encode(message: IoTBrokerMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.brokerId !== "") {
-      writer.uint32(10).string(message.brokerId);
-    }
-    if (message.mqttTopic !== "") {
-      writer.uint32(18).string(message.mqttTopic);
-    }
-    if (message.batchSettings !== undefined) {
-      BatchSettings.encode(message.batchSettings, writer.uint32(26).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): IoTBrokerMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
-    if (previousRecursionDepth >= 100) {
-      throw new globalThis.Error("protobuf decode recursion limit exceeded");
-    }
-    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
-    try {
-      const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseIoTBrokerMessage();
-      while (reader.pos < end) {
-        const tag = reader.uint32();
-        switch (tag >>> 3) {
-          case 1: {
-            if (tag !== 10) {
-              break;
-            }
-
-            message.brokerId = reader.string();
-            continue;
-          }
-          case 2: {
-            if (tag !== 18) {
-              break;
-            }
-
-            message.mqttTopic = reader.string();
-            continue;
-          }
-          case 3: {
-            if (tag !== 26) {
-              break;
-            }
-
-            message.batchSettings = BatchSettings.decode(reader, reader.uint32());
-            continue;
-          }
-        }
-        if ((tag & 7) === 4 || tag === 0) {
-          break;
-        }
-        reader.skip(tag & 7);
-      }
-      return message;
-    } finally {
-      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
-    }
-  },
-
-  create<I extends Exact<DeepPartial<IoTBrokerMessage>, I>>(base?: I): IoTBrokerMessage {
-    return IoTBrokerMessage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<IoTBrokerMessage>, I>>(object: I): IoTBrokerMessage {
-    const message = createBaseIoTBrokerMessage();
-    message.brokerId = object.brokerId ?? "";
-    message.mqttTopic = object.mqttTopic ?? "";
     message.batchSettings = (object.batchSettings !== undefined && object.batchSettings !== null)
       ? BatchSettings.fromPartial(object.batchSettings)
       : undefined;
@@ -3749,8 +3515,6 @@ export declare namespace Source {
     logging?: Logging.Input;
     objectStorage?: ObjectStorage.Input;
     containerRegistry?: ContainerRegistry.Input;
-    iotMessage?: IoTMessage.Input;
-    iotBrokerMessage?: IoTBrokerMessage.Input;
     telegramMessage?: TelegramMessage.Input;
     yandexMessenger?: YandexMessenger.Input;
     maxMessage?: MaxMessage.Input;
@@ -3827,23 +3591,6 @@ export declare namespace Logging {
     resourceId?: string[];
     streamName?: string[];
     levels?: LogLevel_Level[];
-    batchSettings?: BatchSettings.Input;
-  };
-}
-
-export declare namespace IoTMessage {
-  type Input = {
-    registryId: string;
-    deviceId?: string;
-    mqttTopic?: string;
-    batchSettings?: BatchSettings.Input;
-  };
-}
-
-export declare namespace IoTBrokerMessage {
-  type Input = {
-    brokerId: string;
-    mqttTopic?: string;
     batchSettings?: BatchSettings.Input;
   };
 }

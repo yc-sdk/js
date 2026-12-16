@@ -18,7 +18,9 @@ import {
   tableSettings_CellDisplayModeToNumber,
   TableSettings_ColumnRef,
 } from "./table_settings.js";
+import { TextAlignment } from "./text_alignment.js";
 import { Thresholds } from "./thresholds.js";
+import { TitleVisibility, titleVisibilityFromJSON, titleVisibilityToNumber } from "./title_visibility.js";
 import { UnitFormat, unitFormatFromJSON, unitFormatToNumber } from "./unit_format.js";
 
 /** Chart widget. */
@@ -52,7 +54,11 @@ export interface ChartWidget {
     | ChartWidget_RepeatSettings
     | undefined;
   /** Threshold settings */
-  thresholds: Thresholds | undefined;
+  thresholds:
+    | Thresholds
+    | undefined;
+  /** Controls visibility of the widget title for all visualization types. */
+  titleVisibility: TitleVisibility;
 }
 
 export const ChartWidget_ValuesType = {
@@ -775,6 +781,8 @@ export interface ChartWidget_VisualizationSettings_TilesSettings {
   showValue: boolean;
   /** Show sparkline */
   showSparkline: boolean;
+  /** Text alignment within stat tiles. */
+  textAlignment: TextAlignment | undefined;
 }
 
 export const ChartWidget_VisualizationSettings_TilesSettings_SortField = {
@@ -1367,6 +1375,7 @@ function createBaseChartWidget(): ChartWidget {
     freeze: ChartWidget_FreezeDuration.FREEZE_DURATION_UNSPECIFIED,
     repeat: undefined,
     thresholds: undefined,
+    titleVisibility: TitleVisibility.TITLE_VISIBILITY_UNSPECIFIED,
   };
 }
 
@@ -1404,6 +1413,9 @@ export const ChartWidget: MessageFns<ChartWidget> = {
     }
     if (message.thresholds !== undefined) {
       Thresholds.encode(message.thresholds, writer.uint32(90).fork()).join();
+    }
+    if (message.titleVisibility !== TitleVisibility.TITLE_VISIBILITY_UNSPECIFIED) {
+      writer.uint32(120).int32(titleVisibilityToNumber(message.titleVisibility));
     }
     return writer;
   },
@@ -1509,6 +1521,14 @@ export const ChartWidget: MessageFns<ChartWidget> = {
             message.thresholds = Thresholds.decode(reader, reader.uint32());
             continue;
           }
+          case 15: {
+            if (tag !== 120) {
+              break;
+            }
+
+            message.titleVisibility = titleVisibilityFromJSON(reader.int32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1548,6 +1568,7 @@ export const ChartWidget: MessageFns<ChartWidget> = {
     message.thresholds = (object.thresholds !== undefined && object.thresholds !== null)
       ? Thresholds.fromPartial(object.thresholds)
       : undefined;
+    message.titleVisibility = object.titleVisibility ?? TitleVisibility.TITLE_VISIBILITY_UNSPECIFIED;
     return message;
   },
 };
@@ -2887,6 +2908,7 @@ function createBaseChartWidget_VisualizationSettings_TilesSettings(): ChartWidge
     showTitle: false,
     showValue: false,
     showSparkline: false,
+    textAlignment: undefined,
   };
 }
 
@@ -2911,6 +2933,9 @@ export const ChartWidget_VisualizationSettings_TilesSettings: MessageFns<
     }
     if (message.showSparkline !== false) {
       writer.uint32(40).bool(message.showSparkline);
+    }
+    if (message.textAlignment !== undefined) {
+      TextAlignment.encode(message.textAlignment, writer.uint32(50).fork()).join();
     }
     return writer;
   },
@@ -2968,6 +2993,14 @@ export const ChartWidget_VisualizationSettings_TilesSettings: MessageFns<
             message.showSparkline = reader.bool();
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.textAlignment = TextAlignment.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -2995,6 +3028,9 @@ export const ChartWidget_VisualizationSettings_TilesSettings: MessageFns<
     message.showTitle = object.showTitle ?? false;
     message.showValue = object.showValue ?? false;
     message.showSparkline = object.showSparkline ?? false;
+    message.textAlignment = (object.textAlignment !== undefined && object.textAlignment !== null)
+      ? TextAlignment.fromPartial(object.textAlignment)
+      : undefined;
     return message;
   },
 };
@@ -4061,6 +4097,7 @@ export declare namespace ChartWidget {
     freeze?: ChartWidget_FreezeDuration;
     repeat?: ChartWidget_RepeatSettings.Input;
     thresholds?: Thresholds.Input;
+    titleVisibility?: TitleVisibility;
   };
 }
 
@@ -4181,6 +4218,7 @@ export declare namespace ChartWidget_VisualizationSettings_TilesSettings {
     showTitle?: boolean;
     showValue?: boolean;
     showSparkline?: boolean;
+    textAlignment?: TextAlignment.Input;
   };
 }
 

@@ -471,6 +471,36 @@ export interface ResolveExternalIdsResponse {
   resolvedUsers: ResolvedUser[];
 }
 
+/** Request to get the sign-in block for a user. */
+export interface GetUserBlockRequest {
+  /** ID of the user to check. */
+  userId: string;
+}
+
+/** Response for the [UserService.GetUserBlock] operation. */
+export interface GetUserBlockResponse {
+  /** Active sign-in block with the latest expiration time. Omitted if the user has no active blocks. */
+  userBlock: UserBlock | undefined;
+}
+
+/** A temporary sign-in block caused by failed password attempts. */
+export interface UserBlock {
+  /** Time when the block expires. */
+  expiresAt: Date | undefined;
+}
+
+/** Request to remove a user's sign-in blocks. */
+export interface RemoveUserBlockRequest {
+  /** ID of the user to unblock. */
+  userId: string;
+}
+
+/** Metadata for the [UserService.RemoveUserBlock] operation. */
+export interface RemoveUserBlockMetadata {
+  /** ID of the user whose sign-in blocks are being removed. */
+  userId: string;
+}
+
 /** Error details from LDAP password writeback. */
 export interface PasswordWritebackErrorDetails {
   /** Type of error, used for UI rendering. */
@@ -3043,6 +3073,283 @@ export const ResolveExternalIdsResponse: MessageFns<ResolveExternalIdsResponse> 
   },
 };
 
+function createBaseGetUserBlockRequest(): GetUserBlockRequest {
+  return { userId: "" };
+}
+
+export const GetUserBlockRequest: MessageFns<GetUserBlockRequest> = {
+  encode(message: GetUserBlockRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userId !== "") {
+      writer.uint32(10).string(message.userId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetUserBlockRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetUserBlockRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<GetUserBlockRequest>, I>>(base?: I): GetUserBlockRequest {
+    return GetUserBlockRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetUserBlockRequest>, I>>(object: I): GetUserBlockRequest {
+    const message = createBaseGetUserBlockRequest();
+    message.userId = object.userId ?? "";
+    return message;
+  },
+};
+
+function createBaseGetUserBlockResponse(): GetUserBlockResponse {
+  return { userBlock: undefined };
+}
+
+export const GetUserBlockResponse: MessageFns<GetUserBlockResponse> = {
+  encode(message: GetUserBlockResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userBlock !== undefined) {
+      UserBlock.encode(message.userBlock, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetUserBlockResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetUserBlockResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userBlock = UserBlock.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<GetUserBlockResponse>, I>>(base?: I): GetUserBlockResponse {
+    return GetUserBlockResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetUserBlockResponse>, I>>(object: I): GetUserBlockResponse {
+    const message = createBaseGetUserBlockResponse();
+    message.userBlock = (object.userBlock !== undefined && object.userBlock !== null)
+      ? UserBlock.fromPartial(object.userBlock)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserBlock(): UserBlock {
+  return { expiresAt: undefined };
+}
+
+export const UserBlock: MessageFns<UserBlock> = {
+  encode(message: UserBlock, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.expiresAt !== undefined) {
+      Timestamp.encode(toTimestamp(message.expiresAt), writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UserBlock {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUserBlock();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.expiresAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<UserBlock>, I>>(base?: I): UserBlock {
+    return UserBlock.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserBlock>, I>>(object: I): UserBlock {
+    const message = createBaseUserBlock();
+    message.expiresAt = object.expiresAt ?? undefined;
+    return message;
+  },
+};
+
+function createBaseRemoveUserBlockRequest(): RemoveUserBlockRequest {
+  return { userId: "" };
+}
+
+export const RemoveUserBlockRequest: MessageFns<RemoveUserBlockRequest> = {
+  encode(message: RemoveUserBlockRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userId !== "") {
+      writer.uint32(10).string(message.userId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RemoveUserBlockRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseRemoveUserBlockRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<RemoveUserBlockRequest>, I>>(base?: I): RemoveUserBlockRequest {
+    return RemoveUserBlockRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RemoveUserBlockRequest>, I>>(object: I): RemoveUserBlockRequest {
+    const message = createBaseRemoveUserBlockRequest();
+    message.userId = object.userId ?? "";
+    return message;
+  },
+};
+
+function createBaseRemoveUserBlockMetadata(): RemoveUserBlockMetadata {
+  return { userId: "" };
+}
+
+export const RemoveUserBlockMetadata: MessageFns<RemoveUserBlockMetadata> = {
+  encode(message: RemoveUserBlockMetadata, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userId !== "") {
+      writer.uint32(10).string(message.userId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RemoveUserBlockMetadata {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseRemoveUserBlockMetadata();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<RemoveUserBlockMetadata>, I>>(base?: I): RemoveUserBlockMetadata {
+    return RemoveUserBlockMetadata.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RemoveUserBlockMetadata>, I>>(object: I): RemoveUserBlockMetadata {
+    const message = createBaseRemoveUserBlockMetadata();
+    message.userId = object.userId ?? "";
+    return message;
+  },
+};
+
 function createBasePasswordWritebackErrorDetails(): PasswordWritebackErrorDetails {
   return {
     errorCode: PasswordWritebackErrorDetails_PasswordWritebackErrorCode.PASSWORD_WRITEBACK_ERROR_CODE_UNSPECIFIED,
@@ -5019,6 +5326,220 @@ export const UserServiceDefinition = {
         },
       },
     },
+    /** Returns the current sign-in block caused by failed password attempts for the specified user. */
+    getUserBlock: {
+      name: "GetUserBlock",
+      requestType: GetUserBlockRequest as typeof GetUserBlockRequest,
+      requestStream: false,
+      responseType: GetUserBlockResponse as typeof GetUserBlockResponse,
+      responseStream: false,
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              59,
+              18,
+              57,
+              47,
+              111,
+              114,
+              103,
+              97,
+              110,
+              105,
+              122,
+              97,
+              116,
+              105,
+              111,
+              110,
+              45,
+              109,
+              97,
+              110,
+              97,
+              103,
+              101,
+              114,
+              47,
+              118,
+              49,
+              47,
+              105,
+              100,
+              112,
+              47,
+              117,
+              115,
+              101,
+              114,
+              115,
+              47,
+              123,
+              117,
+              115,
+              101,
+              114,
+              95,
+              105,
+              100,
+              125,
+              58,
+              103,
+              101,
+              116,
+              85,
+              115,
+              101,
+              114,
+              66,
+              108,
+              111,
+              99,
+              107,
+            ]) as Uint8Array,
+          ],
+        },
+      },
+    },
+    /**
+     * Removes all sign-in blocks caused by failed password attempts for the specified user
+     * and clears the user's failed attempt count.
+     */
+    removeUserBlock: {
+      name: "RemoveUserBlock",
+      requestType: RemoveUserBlockRequest as typeof RemoveUserBlockRequest,
+      requestStream: false,
+      responseType: Operation as typeof Operation,
+      responseStream: false,
+      options: {
+        _unknownFields: {
+          698674: [
+            new Uint8Array([
+              48,
+              10,
+              23,
+              82,
+              101,
+              109,
+              111,
+              118,
+              101,
+              85,
+              115,
+              101,
+              114,
+              66,
+              108,
+              111,
+              99,
+              107,
+              77,
+              101,
+              116,
+              97,
+              100,
+              97,
+              116,
+              97,
+              18,
+              21,
+              103,
+              111,
+              111,
+              103,
+              108,
+              101,
+              46,
+              112,
+              114,
+              111,
+              116,
+              111,
+              98,
+              117,
+              102,
+              46,
+              69,
+              109,
+              112,
+              116,
+              121,
+            ]) as Uint8Array,
+          ],
+          578365826: [
+            new Uint8Array([
+              65,
+              58,
+              1,
+              42,
+              34,
+              60,
+              47,
+              111,
+              114,
+              103,
+              97,
+              110,
+              105,
+              122,
+              97,
+              116,
+              105,
+              111,
+              110,
+              45,
+              109,
+              97,
+              110,
+              97,
+              103,
+              101,
+              114,
+              47,
+              118,
+              49,
+              47,
+              105,
+              100,
+              112,
+              47,
+              117,
+              115,
+              101,
+              114,
+              115,
+              47,
+              123,
+              117,
+              115,
+              101,
+              114,
+              95,
+              105,
+              100,
+              125,
+              58,
+              114,
+              101,
+              109,
+              111,
+              118,
+              101,
+              85,
+              115,
+              101,
+              114,
+              66,
+              108,
+              111,
+              99,
+              107,
+            ]) as Uint8Array,
+          ],
+        },
+      },
+    },
     /** Streams password changes for a IdentityHub sync agent to process. */
     getPasswordChanges: {
       name: "GetPasswordChanges",
@@ -5426,6 +5947,36 @@ export declare namespace ResolvedUser {
 export declare namespace ResolveExternalIdsResponse {
   type Input = {
     resolvedUsers?: ResolvedUser.Input[];
+  };
+}
+
+export declare namespace GetUserBlockRequest {
+  type Input = {
+    userId: string;
+  };
+}
+
+export declare namespace GetUserBlockResponse {
+  type Input = {
+    userBlock?: UserBlock.Input;
+  };
+}
+
+export declare namespace UserBlock {
+  type Input = {
+    expiresAt?: Date;
+  };
+}
+
+export declare namespace RemoveUserBlockRequest {
+  type Input = {
+    userId: string;
+  };
+}
+
+export declare namespace RemoveUserBlockMetadata {
+  type Input = {
+    userId?: string;
   };
 }
 

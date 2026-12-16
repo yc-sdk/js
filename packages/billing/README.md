@@ -10,8 +10,8 @@ npm i @yc-sdk/core @yc-sdk/billing
 
 ## Subpaths
 
-- `@yc-sdk/billing/usage_records/v1`: `ConsumptionCoreClient`, `MetadataClient`
-- `@yc-sdk/billing/v1`: `BillingAccountClient`, `BudgetClient`, `CustomerClient`, `ServiceClient`, `SkuClient`
+- `@yc-sdk/billing/usage_records/v1`: `ConsumptionCoreClient`, `MetadataClient`, `PeriodicReportClient`, `SingleReportClient`
+- `@yc-sdk/billing/v1`: `BillingAccountClient`, `BudgetClient`, `CustomerClient`, `ProductPublicClient`, `ServiceClient`, `SkuClient`
 
 ## License
 

@@ -143,7 +143,14 @@ export interface RedisConfig {
     | bigint
     | undefined;
   /** Controls max value size in zset before conversion from memory-efficient listpack to CPU-efficient hash table and skiplist. */
-  zsetMaxListpackValue: bigint | undefined;
+  zsetMaxListpackValue:
+    | bigint
+    | undefined;
+  /**
+   * Prefer forkless RDB saves and full replication syncs when eligible (Valkey 9.2+).
+   * Disabled by default. Enabling reserves four additional bytes per key. Changing this setting requires a restart.
+   */
+  preferForkless: boolean | undefined;
 }
 
 export const RedisConfig_MaxmemoryPolicy = {
@@ -313,6 +320,7 @@ function createBaseRedisConfig(): RedisConfig {
     setMaxListpackEntries: undefined,
     setMaxListpackValue: undefined,
     zsetMaxListpackValue: undefined,
+    preferForkless: undefined,
   };
 }
 
@@ -415,6 +423,9 @@ export const RedisConfig: MessageFns<RedisConfig> = {
     }
     if (message.zsetMaxListpackValue !== undefined) {
       Int64Value.encode({ value: message.zsetMaxListpackValue! }, writer.uint32(258).fork()).join();
+    }
+    if (message.preferForkless !== undefined) {
+      BoolValue.encode({ value: message.preferForkless! }, writer.uint32(266).fork()).join();
     }
     return writer;
   },
@@ -688,6 +699,14 @@ export const RedisConfig: MessageFns<RedisConfig> = {
             message.zsetMaxListpackValue = Int64Value.decode(reader, reader.uint32()).value;
             continue;
           }
+          case 33: {
+            if (tag !== 266) {
+              break;
+            }
+
+            message.preferForkless = BoolValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -779,6 +798,7 @@ export const RedisConfig: MessageFns<RedisConfig> = {
     message.zsetMaxListpackValue = (object.zsetMaxListpackValue !== undefined && object.zsetMaxListpackValue !== null)
       ? BigInt(object.zsetMaxListpackValue)
       : undefined;
+    message.preferForkless = object.preferForkless ?? undefined;
     return message;
   },
 };
@@ -1013,6 +1033,7 @@ export declare namespace RedisConfig {
     setMaxListpackEntries?: bigint | undefined;
     setMaxListpackValue?: bigint | undefined;
     zsetMaxListpackValue?: bigint | undefined;
+    preferForkless?: boolean | undefined;
   };
 }
 

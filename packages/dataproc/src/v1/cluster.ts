@@ -50,8 +50,9 @@ export interface Cluster {
   /** Deletion Protection inhibits deletion of the cluster */
   deletionProtection: boolean;
   /**
-   * ID of the cloud logging log group to write logs. If not set, default log group for the folder will be used.
-   * To prevent logs from being sent to the cloud set cluster property dataproc:disable_cloud_logging = true
+   * Deprecated. Always empty.
+   *
+   * @deprecated
    */
   logGroupId: string;
   /** Environment of the cluster */
@@ -145,7 +146,9 @@ export function cluster_StatusToNumber(object: Cluster_Status): number {
 
 export const Cluster_Environment = {
   ENVIRONMENT_UNSPECIFIED: "ENVIRONMENT_UNSPECIFIED",
+  /** PRODUCTION - Production environment. */
   PRODUCTION: "PRODUCTION",
+  /** PRESTABLE - Prestable environment. */
   PRESTABLE: "PRESTABLE",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;
@@ -218,6 +221,11 @@ export interface HadoopConfig {
    * the service and the property.
    * For example, use the key 'hdfs:dfs.replication' to set the `dfs.replication` property
    * in the file `/etc/hadoop/conf/hdfs-site.xml`.
+   *
+   * Logs are delivered to Monium in the cluster folder.
+   * Set `dataproc:disable_logging` to `true` to disable delivery.
+   * Set `dataproc:logging_min_level` to `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, or `FATAL`
+   * to choose the minimum severity to deliver. The default is `TRACE`.
    */
   properties: { [key: string]: string };
   /** List of public SSH keys to access to cluster hosts. */
@@ -230,18 +238,31 @@ export interface HadoopConfig {
 
 export const HadoopConfig_Service = {
   SERVICE_UNSPECIFIED: "SERVICE_UNSPECIFIED",
+  /** HDFS - Apache Hadoop Distributed File System. */
   HDFS: "HDFS",
+  /** YARN - Apache Hadoop YARN resource manager. */
   YARN: "YARN",
+  /** MAPREDUCE - Apache Hadoop MapReduce processing framework. */
   MAPREDUCE: "MAPREDUCE",
+  /** HIVE - Apache Hive data warehouse. */
   HIVE: "HIVE",
+  /** TEZ - Apache Tez execution engine. */
   TEZ: "TEZ",
+  /** ZOOKEEPER - Apache ZooKeeper coordination service. */
   ZOOKEEPER: "ZOOKEEPER",
+  /** HBASE - Apache HBase distributed database. */
   HBASE: "HBASE",
+  /** SQOOP - Apache Sqoop data transfer tool. */
   SQOOP: "SQOOP",
+  /** FLUME - Apache Flume log collection service. */
   FLUME: "FLUME",
+  /** SPARK - Apache Spark data processing engine. */
   SPARK: "SPARK",
+  /** ZEPPELIN - Apache Zeppelin web notebook. */
   ZEPPELIN: "ZEPPELIN",
+  /** OOZIE - Apache Oozie workflow scheduler. */
   OOZIE: "OOZIE",
+  /** LIVY - Apache Livy REST service for Apache Spark. */
   LIVY: "LIVY",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;

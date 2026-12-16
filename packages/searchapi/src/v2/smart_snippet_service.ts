@@ -151,7 +151,11 @@ export interface SmartSnippetSearchRequest {
   /** Search query text. */
   queryText: string;
   /** Common search settings. */
-  searchOptions: SmartSnippetSearchOptions | undefined;
+  searchOptions:
+    | SmartSnippetSearchOptions
+    | undefined;
+  /** Settings for assembling the information context. */
+  enricherOptions: SmartSnippetEnricherOptions | undefined;
 }
 
 /** Common Smart Snippets search settings. */
@@ -172,6 +176,22 @@ export interface SmartSnippetSearchOptions {
    * When omitted, the default value is `10`.
    */
   resultsCount?: bigint | undefined;
+}
+
+/** Settings for assembling the information context. */
+export interface SmartSnippetEnricherOptions {
+  /**
+   * Separator between selected fragments that are adjacent in the source text.
+   * An empty string joins them without a separator. Omitting the field uses the default separator.
+   */
+  adjacentFragmentSeparator?:
+    | string
+    | undefined;
+  /**
+   * Separator between selected fragments separated by omitted text in the source.
+   * An empty string joins them without a separator. Omitting the field uses the default separator.
+   */
+  nonAdjacentFragmentSeparator?: string | undefined;
 }
 
 /** Response containing Smart Snippets. */
@@ -215,7 +235,7 @@ export interface SmartSnippetUrlMenuItem {
 }
 
 function createBaseSmartSnippetSearchRequest(): SmartSnippetSearchRequest {
-  return { folderId: "", queryText: "", searchOptions: undefined };
+  return { folderId: "", queryText: "", searchOptions: undefined, enricherOptions: undefined };
 }
 
 export const SmartSnippetSearchRequest: MessageFns<SmartSnippetSearchRequest> = {
@@ -228,6 +248,9 @@ export const SmartSnippetSearchRequest: MessageFns<SmartSnippetSearchRequest> = 
     }
     if (message.searchOptions !== undefined) {
       SmartSnippetSearchOptions.encode(message.searchOptions, writer.uint32(26).fork()).join();
+    }
+    if (message.enricherOptions !== undefined) {
+      SmartSnippetEnricherOptions.encode(message.enricherOptions, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -269,6 +292,14 @@ export const SmartSnippetSearchRequest: MessageFns<SmartSnippetSearchRequest> = 
             message.searchOptions = SmartSnippetSearchOptions.decode(reader, reader.uint32());
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.enricherOptions = SmartSnippetEnricherOptions.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -290,6 +321,9 @@ export const SmartSnippetSearchRequest: MessageFns<SmartSnippetSearchRequest> = 
     message.queryText = object.queryText ?? "";
     message.searchOptions = (object.searchOptions !== undefined && object.searchOptions !== null)
       ? SmartSnippetSearchOptions.fromPartial(object.searchOptions)
+      : undefined;
+    message.enricherOptions = (object.enricherOptions !== undefined && object.enricherOptions !== null)
+      ? SmartSnippetEnricherOptions.fromPartial(object.enricherOptions)
       : undefined;
     return message;
   },
@@ -419,6 +453,73 @@ export const SmartSnippetSearchOptions: MessageFns<SmartSnippetSearchOptions> = 
     message.resultsCount = (object.resultsCount !== undefined && object.resultsCount !== null)
       ? BigInt(object.resultsCount)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseSmartSnippetEnricherOptions(): SmartSnippetEnricherOptions {
+  return { adjacentFragmentSeparator: undefined, nonAdjacentFragmentSeparator: undefined };
+}
+
+export const SmartSnippetEnricherOptions: MessageFns<SmartSnippetEnricherOptions> = {
+  encode(message: SmartSnippetEnricherOptions, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.adjacentFragmentSeparator !== undefined) {
+      writer.uint32(26).string(message.adjacentFragmentSeparator);
+    }
+    if (message.nonAdjacentFragmentSeparator !== undefined) {
+      writer.uint32(34).string(message.nonAdjacentFragmentSeparator);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SmartSnippetEnricherOptions {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSmartSnippetEnricherOptions();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.adjacentFragmentSeparator = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.nonAdjacentFragmentSeparator = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<SmartSnippetEnricherOptions>, I>>(base?: I): SmartSnippetEnricherOptions {
+    return SmartSnippetEnricherOptions.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SmartSnippetEnricherOptions>, I>>(object: I): SmartSnippetEnricherOptions {
+    const message = createBaseSmartSnippetEnricherOptions();
+    message.adjacentFragmentSeparator = object.adjacentFragmentSeparator ?? undefined;
+    message.nonAdjacentFragmentSeparator = object.nonAdjacentFragmentSeparator ?? undefined;
     return message;
   },
 };
@@ -750,11 +851,7 @@ export const SmartSnippetUrlMenuItem: MessageFns<SmartSnippetUrlMenuItem> = {
   },
 };
 
-/**
- * A set of methods for searching Smart Snippets.
- *
- * This service is not implemented yet.
- */
+/** A set of methods for searching Smart Snippets. */
 export type SmartSnippetServiceDefinition = typeof SmartSnippetServiceDefinition;
 export const SmartSnippetServiceDefinition = {
   name: "SmartSnippetService",
@@ -836,6 +933,7 @@ export declare namespace SmartSnippetSearchRequest {
     folderId: string;
     queryText: string;
     searchOptions?: SmartSnippetSearchOptions.Input;
+    enricherOptions?: SmartSnippetEnricherOptions.Input;
   };
 }
 
@@ -846,6 +944,13 @@ export declare namespace SmartSnippetSearchOptions {
     localization?: SmartSnippetLocalization[];
     normalizeQuery?: boolean;
     resultsCount?: bigint;
+  };
+}
+
+export declare namespace SmartSnippetEnricherOptions {
+  type Input = {
+    adjacentFragmentSeparator?: string;
+    nonAdjacentFragmentSeparator?: string;
   };
 }
 

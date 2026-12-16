@@ -1,6 +1,6 @@
 {
   "name": "@yc-sdk/organizationmanager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Yandex Cloud SDK for Node.js: organizationmanager",
   "license": "MIT",
   "type": "module",
@@ -13,9 +13,17 @@
       "types": "./dist/v1/idp/index.d.ts",
       "default": "./dist/v1/idp/index.js"
     },
+    "./v1/idp/application/linked": {
+      "types": "./dist/v1/idp/application/linked/index.d.ts",
+      "default": "./dist/v1/idp/application/linked/index.js"
+    },
     "./v1/idp/application/oauth": {
       "types": "./dist/v1/idp/application/oauth/index.d.ts",
       "default": "./dist/v1/idp/application/oauth/index.js"
+    },
+    "./v1/idp/application/radius": {
+      "types": "./dist/v1/idp/application/radius/index.d.ts",
+      "default": "./dist/v1/idp/application/radius/index.js"
     },
     "./v1/idp/application/saml": {
       "types": "./dist/v1/idp/application/saml/index.d.ts",
@@ -48,8 +56,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@yc-sdk/access": "1.0.0",
-    "@yc-sdk/core": "1.0.0",
-    "@yc-sdk/oauth": "1.0.0"
+    "@yc-sdk/access": "1.1.0",
+    "@yc-sdk/core": "1.1.0",
+    "@yc-sdk/oauth": "1.1.0"
   }
 }

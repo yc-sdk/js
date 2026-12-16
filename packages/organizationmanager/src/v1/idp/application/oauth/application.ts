@@ -226,7 +226,18 @@ export interface Application {
     | Date
     | undefined;
   /** Modification timestamp. */
-  updatedAt: Date | undefined;
+  updatedAt:
+    | Date
+    | undefined;
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Optional URL used by SP to redirect the user to after successful authentication. */
+  targetLinkUri: string;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface Application_LabelsEntry {
@@ -262,6 +273,9 @@ function createBaseApplication(): Application {
     labels: {},
     createdAt: undefined,
     updatedAt: undefined,
+    visibleInMyApps: false,
+    targetLinkUri: "",
+    displayName: "",
   };
 }
 
@@ -296,6 +310,15 @@ export const Application: MessageFns<Application> = {
     }
     if (message.updatedAt !== undefined) {
       Timestamp.encode(toTimestamp(message.updatedAt), writer.uint32(82).fork()).join();
+    }
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(88).bool(message.visibleInMyApps);
+    }
+    if (message.targetLinkUri !== "") {
+      writer.uint32(98).string(message.targetLinkUri);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(106).string(message.displayName);
     }
     return writer;
   },
@@ -396,6 +419,30 @@ export const Application: MessageFns<Application> = {
             message.updatedAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
             continue;
           }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.targetLinkUri = reader.string();
+            continue;
+          }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -435,6 +482,9 @@ export const Application: MessageFns<Application> = {
     );
     message.createdAt = object.createdAt ?? undefined;
     message.updatedAt = object.updatedAt ?? undefined;
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.targetLinkUri = object.targetLinkUri ?? "";
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -690,6 +740,9 @@ export declare namespace Application {
     labels?: { [key: string]: string };
     createdAt?: Date;
     updatedAt?: Date;
+    visibleInMyApps?: boolean;
+    targetLinkUri?: string;
+    displayName?: string;
   };
 }
 

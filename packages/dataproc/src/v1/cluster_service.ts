@@ -106,6 +106,10 @@ export interface CreateClusterConfigSpec {
   subclustersSpec: CreateSubclusterConfigSpec[];
 }
 
+/**
+ * Configuration changes for an existing subcluster.
+ * (-- api-linter: yc::1704::file-separation=disabled --)
+ */
 export interface UpdateSubclusterConfigSpec {
   /**
    * ID of the subcluster to update.
@@ -169,7 +173,11 @@ export interface CreateClusterRequest {
   securityGroupIds: string[];
   /** Deletion Protection inhibits deletion of the cluster */
   deletionProtection: boolean;
-  /** ID of the cloud logging log group to write logs. If not set, logs will not be sent to logging service */
+  /**
+   * Deprecated. Accepted for compatibility with existing clients and ignored.
+   *
+   * @deprecated
+   */
   logGroupId: string;
   /** Environment of the cluster */
   environment: Cluster_Environment;
@@ -219,7 +227,11 @@ export interface UpdateClusterRequest {
   securityGroupIds: string[];
   /** Deletion Protection inhibits deletion of the cluster */
   deletionProtection: boolean;
-  /** ID of the cloud logging log group to write logs. If not set, logs will not be sent to logging service */
+  /**
+   * Deprecated. Accepted for compatibility with existing clients and ignored.
+   *
+   * @deprecated
+   */
   logGroupId: string;
   /** ID of the new service account to be used by the Instance Groups service. */
   autoscalingServiceAccountId: string;
@@ -354,7 +366,9 @@ export interface ListUILinksRequest {
 }
 
 export interface UILink {
+  /** Name of the web interface. */
   name: string;
+  /** URL of the web interface. */
   url: string;
 }
 

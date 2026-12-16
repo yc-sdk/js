@@ -438,8 +438,7 @@ export interface Monitoring {
 
 export interface LoggingConfig {
   /**
-   * Logs should be written to default log group for specified folder.
-   * Unsupported. Requests specifying this destination are rejected. Use monium instead.
+   * Deprecated. Use monium instead. The service ignores this folder ID.
    *
    * @deprecated
    */
@@ -447,20 +446,20 @@ export interface LoggingConfig {
     | string
     | undefined;
   /**
-   * Logs should be written to log group resolved by ID.
-   * Unsupported. Requests specifying this destination are rejected. Use monium instead.
+   * Deprecated. Use monium instead. The service ignores this log group ID.
    *
    * @deprecated
    */
   logGroupId?:
     | string
     | undefined;
-  /** Required to enable log delivery. An empty Monium configuration uses the default cluster. */
+  /** Enables log delivery to Monium in the cluster folder. */
   monium?:
     | LoggingConfig_MoniumLoggingConfig
     | undefined;
   /**
-   * Unsupported. Ignored. Configure monium to enable delivery.
+   * Deprecated. Use monium instead.
+   * On create, true enables log delivery to Monium in the cluster folder.
    * To disable delivery on update, clear logging with the logging update mask.
    *
    * @deprecated

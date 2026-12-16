@@ -6,8 +6,6 @@ import { SmartSnippetSearchRequest, SmartSnippetSearchResponse, SmartSnippetServ
 
 /**
  * A set of methods for searching Smart Snippets.
- *
- * This service is not implemented yet.
  */
 export class SmartSnippetClient extends YcClient {
   constructor(sdk: YcSdk) {

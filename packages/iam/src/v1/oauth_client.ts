@@ -29,6 +29,8 @@ export interface OAuthClient {
   profileId: string;
   /** Whether PKCE (Proof Key for Code Exchange) is required for the oauth client during the authorization code flow. */
   pkceRequired: boolean;
+  /** URI where third-party initiated login requests are sent to the oauth client. */
+  initiateLoginUri: string;
 }
 
 export const OAuthClient_Status = {
@@ -121,6 +123,7 @@ function createBaseOAuthClient(): OAuthClient {
     postLogoutRedirectUris: [],
     profileId: "",
     pkceRequired: false,
+    initiateLoginUri: "",
   };
 }
 
@@ -155,6 +158,9 @@ export const OAuthClient: MessageFns<OAuthClient> = {
     }
     if (message.pkceRequired !== false) {
       writer.uint32(64).bool(message.pkceRequired);
+    }
+    if (message.initiateLoginUri !== "") {
+      writer.uint32(90).string(message.initiateLoginUri);
     }
     return writer;
   },
@@ -252,6 +258,14 @@ export const OAuthClient: MessageFns<OAuthClient> = {
             message.pkceRequired = reader.bool();
             continue;
           }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.initiateLoginUri = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -279,6 +293,7 @@ export const OAuthClient: MessageFns<OAuthClient> = {
     message.postLogoutRedirectUris = object.postLogoutRedirectUris?.map((e) => e) || [];
     message.profileId = object.profileId ?? "";
     message.pkceRequired = object.pkceRequired ?? false;
+    message.initiateLoginUri = object.initiateLoginUri ?? "";
     return message;
   },
 };
@@ -426,6 +441,7 @@ export declare namespace OAuthClient {
     postLogoutRedirectUris?: string[];
     profileId?: string;
     pkceRequired?: boolean;
+    initiateLoginUri?: string;
   };
 }
 

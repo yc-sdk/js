@@ -288,11 +288,11 @@ export const PostgresqlHostConfig131C_BackslashQuote = {
    * @deprecated
    */
   BACKSLASH_QUOTE: "BACKSLASH_QUOTE",
-  /** BACKSLASH_QUOTE_ON - Quotation mark can be represented as \'. */
+  /** BACKSLASH_QUOTE_ON - Quotation mark can be represented as `\'`. */
   BACKSLASH_QUOTE_ON: "BACKSLASH_QUOTE_ON",
-  /** BACKSLASH_QUOTE_OFF - Quotation mark can only be represented using the standard SQL syntax ''. */
+  /** BACKSLASH_QUOTE_OFF - Rejects a single quote escaped with a backslash (`\'`). */
   BACKSLASH_QUOTE_OFF: "BACKSLASH_QUOTE_OFF",
-  /** BACKSLASH_QUOTE_SAFE_ENCODING - Representing a quotation mark as \' is only permitted for client encodings where \ is not used for multibyte characters. */
+  /** BACKSLASH_QUOTE_SAFE_ENCODING - Representing a quotation mark as `\'` is only permitted for client encodings where `\` is not used for multibyte characters. */
   BACKSLASH_QUOTE_SAFE_ENCODING: "BACKSLASH_QUOTE_SAFE_ENCODING",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;
@@ -357,7 +357,7 @@ export function postgresqlHostConfig131C_BackslashQuoteToNumber(
 export const PostgresqlHostConfig131C_ByteaOutput = {
   /** BYTEA_OUTPUT_UNSPECIFIED - Not specified. */
   BYTEA_OUTPUT_UNSPECIFIED: "BYTEA_OUTPUT_UNSPECIFIED",
-  /** BYTEA_OUTPUT_HEX - Each byte is represented by two hexadecimal characters, e.g., 'SELECT '\xDEADBEEF';'. */
+  /** BYTEA_OUTPUT_HEX - Outputs each byte as two hexadecimal digits, prefixed with \x, for example \xdeadbeef. */
   BYTEA_OUTPUT_HEX: "BYTEA_OUTPUT_HEX",
   /** BYTEA_OUTPUT_ESCAPED - Standard PostgreSQL format with ASCII characters only. */
   BYTEA_OUTPUT_ESCAPED: "BYTEA_OUTPUT_ESCAPED",
@@ -735,7 +735,10 @@ export function postgresqlHostConfig131C_LogLevelToNumber(object: PostgresqlHost
 export const PostgresqlHostConfig131C_LogStatement = {
   /** LOG_STATEMENT_UNSPECIFIED - Not specified. */
   LOG_STATEMENT_UNSPECIFIED: "LOG_STATEMENT_UNSPECIFIED",
-  /** LOG_STATEMENT_NONE - The filter is disabled, no SQL statements are logged. */
+  /**
+   * LOG_STATEMENT_NONE - Disables statement logging through log_statement.
+   * Other logging settings may still log SQL statements.
+   */
   LOG_STATEMENT_NONE: "LOG_STATEMENT_NONE",
   /** LOG_STATEMENT_DDL - System logs DDL statements, e.g., CREATE, ALTER, DROP etc. */
   LOG_STATEMENT_DDL: "LOG_STATEMENT_DDL",
@@ -805,14 +808,22 @@ export const PostgresqlHostConfig131C_TransactionIsolation = {
   TRANSACTION_ISOLATION_UNSPECIFIED: "TRANSACTION_ISOLATION_UNSPECIFIED",
   /** TRANSACTION_ISOLATION_READ_UNCOMMITTED - This level behaves like `TRANSACTION_ISOLATION_READ_COMMITTED` in PostgreSQL. */
   TRANSACTION_ISOLATION_READ_UNCOMMITTED: "TRANSACTION_ISOLATION_READ_UNCOMMITTED",
-  /** TRANSACTION_ISOLATION_READ_COMMITTED - On this level query sees only data committed before the query began. */
+  /**
+   * TRANSACTION_ISOLATION_READ_COMMITTED - An ordinary SELECT sees changes committed by other transactions before the query began
+   * and changes made earlier in its own transaction.
+   */
   TRANSACTION_ISOLATION_READ_COMMITTED: "TRANSACTION_ISOLATION_READ_COMMITTED",
-  /** TRANSACTION_ISOLATION_REPEATABLE_READ - On this level all subsequent queries in a transaction will see the same rows, that were read by the first `SELECT` or `INSERT` query in this transaction, unchanged (these rows are locked during the first query). */
+  /**
+   * TRANSACTION_ISOLATION_REPEATABLE_READ - Uses a snapshot taken at the start of the first non-transaction-control statement.
+   * Subsequent queries see the same snapshot and changes made earlier in their own transaction.
+   * Ordinary SELECT queries do not lock the rows they read.
+   */
   TRANSACTION_ISOLATION_REPEATABLE_READ: "TRANSACTION_ISOLATION_REPEATABLE_READ",
   /**
-   * TRANSACTION_ISOLATION_SERIALIZABLE - This level provides the strictest transaction isolation.
-   * All queries in the current transaction see only the rows that were fixed prior to execution of the first `SELECT` or `INSERT` query in this transaction.
-   * If read and write operations in a concurrent set of serializable transactions overlap and this may cause an inconsistency that is not possible during the serial transaction execution, then one of the transaction will be rolled back, triggering a serialization failure.
+   * TRANSACTION_ISOLATION_SERIALIZABLE - Uses a snapshot taken at the start of the first non-transaction-control statement
+   * and sees changes made earlier in its own transaction.
+   * Successful concurrent transactions have the same effect as if they ran one at a time.
+   * Applications must be prepared to retry transactions after serialization failures.
    */
   TRANSACTION_ISOLATION_SERIALIZABLE: "TRANSACTION_ISOLATION_SERIALIZABLE",
   UNRECOGNIZED: "UNRECOGNIZED",

@@ -3,7 +3,7 @@
 
 import { type CallOptions, YcClient, type YcOperation, type YcSdk } from '@yc-sdk/core';
 import { Backup } from './backup.js';
-import { BackupServiceDefinition, DeleteArchiveMetadata, DeleteArchiveRequest, DeleteBackupMetadata, DeleteBackupRequest, GetBackupRequest, ListArchivesRequest, ListArchivesResponse, ListBackupsRequest, ListBackupsResponse, ListFilesRequest, ListFilesResponse, StartFilesRecoveryMetadata, StartFilesRecoveryRequest, StartRecoveryMetadata, StartRecoveryRequest } from './backup_service.js';
+import { BackupServiceDefinition, CreateExportMetadata, CreateExportRequest, CreateExportResponse, DeleteArchiveMetadata, DeleteArchiveRequest, DeleteBackupMetadata, DeleteBackupRequest, GetBackupRequest, ListArchivesRequest, ListArchivesResponse, ListBackupsRequest, ListBackupsResponse, ListFilesRequest, ListFilesResponse, StartFilesRecoveryMetadata, StartFilesRecoveryRequest, StartRecoveryMetadata, StartRecoveryRequest } from './backup_service.js';
 
 /**
  * A set of methods for managing [backups](/docs/backup/concepts/backup).
@@ -45,6 +45,14 @@ export class BackupClient extends YcClient {
    */
   get(request: GetBackupRequest.Input, options?: CallOptions): Promise<Backup> {
     return this.unary(BackupServiceDefinition.methods.get, request, options);
+  }
+
+  /**
+   * Creates export tasks for all disks in the backup.
+   * The returned operation completes when the disk export operations have been created.
+   */
+  createExport(request: CreateExportRequest.Input, options?: CallOptions): Promise<YcOperation<CreateExportMetadata, CreateExportResponse>> {
+    return this.operation(BackupServiceDefinition.methods.createExport, request, options, { metadata: CreateExportMetadata, response: CreateExportResponse });
   }
 
   /**

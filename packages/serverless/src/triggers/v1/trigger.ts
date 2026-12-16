@@ -19,10 +19,6 @@ export const TriggerType = {
    * Only Message Queue is currently supported.
    */
   MESSAGE_QUEUE: "MESSAGE_QUEUE",
-  /** IOT_MESSAGE - The trigger is activated by messages from IoT Core. */
-  IOT_MESSAGE: "IOT_MESSAGE",
-  /** IOT_BROKER_MESSAGE - The trigger is activated by messages from IoT Core broker. */
-  IOT_BROKER_MESSAGE: "IOT_BROKER_MESSAGE",
   /** OBJECT_STORAGE - The trigger is activated by Object Storage events. */
   OBJECT_STORAGE: "OBJECT_STORAGE",
   /** CONTAINER_REGISTRY - The trigger is activated by Container Registry events. */
@@ -46,8 +42,6 @@ export namespace TriggerType {
   export type TRIGGER_TYPE_UNSPECIFIED = typeof TriggerType.TRIGGER_TYPE_UNSPECIFIED;
   export type TIMER = typeof TriggerType.TIMER;
   export type MESSAGE_QUEUE = typeof TriggerType.MESSAGE_QUEUE;
-  export type IOT_MESSAGE = typeof TriggerType.IOT_MESSAGE;
-  export type IOT_BROKER_MESSAGE = typeof TriggerType.IOT_BROKER_MESSAGE;
   export type OBJECT_STORAGE = typeof TriggerType.OBJECT_STORAGE;
   export type CONTAINER_REGISTRY = typeof TriggerType.CONTAINER_REGISTRY;
   export type CLOUD_LOGS = typeof TriggerType.CLOUD_LOGS;
@@ -69,12 +63,6 @@ export function triggerTypeFromJSON(object: any): TriggerType {
     case 3:
     case "MESSAGE_QUEUE":
       return TriggerType.MESSAGE_QUEUE;
-    case 4:
-    case "IOT_MESSAGE":
-      return TriggerType.IOT_MESSAGE;
-    case 12:
-    case "IOT_BROKER_MESSAGE":
-      return TriggerType.IOT_BROKER_MESSAGE;
     case 5:
     case "OBJECT_STORAGE":
       return TriggerType.OBJECT_STORAGE;
@@ -111,10 +99,6 @@ export function triggerTypeToNumber(object: TriggerType): number {
       return 2;
     case TriggerType.MESSAGE_QUEUE:
       return 3;
-    case TriggerType.IOT_MESSAGE:
-      return 4;
-    case TriggerType.IOT_BROKER_MESSAGE:
-      return 12;
     case TriggerType.OBJECT_STORAGE:
       return 5;
     case TriggerType.CONTAINER_REGISTRY:
@@ -359,14 +343,6 @@ export interface Trigger_Rule {
   messageQueue?:
     | Trigger_MessageQueue
     | undefined;
-  /** Rule for a IoT Core trigger. */
-  iotMessage?:
-    | Trigger_IoTMessage
-    | undefined;
-  /** Rule for a IoT Core Broker trigger. */
-  iotBrokerMessage?:
-    | Trigger_IoTBrokerMessage
-    | undefined;
   /** Rule for an Object Storage trigger. */
   objectStorage?:
     | Trigger_ObjectStorage
@@ -558,52 +534,6 @@ export interface Trigger_MessageQueue {
     | undefined;
   /** Instructions for starting a workflow once. */
   startWorkflow?: StartWorkflowOnce | undefined;
-}
-
-/** Rule for activating a IoT Core trigger. */
-export interface Trigger_IoTMessage {
-  /** ID of the IoT Core registry. */
-  registryId: string;
-  /** ID of the IoT Core device in the registry. */
-  deviceId: string;
-  /** MQTT topic whose messages activate the trigger. */
-  mqttTopic: string;
-  /** Batch settings for processing events. */
-  batchSettings:
-    | BatchSettings
-    | undefined;
-  /** Instructions for invoking a function with retries as needed. */
-  invokeFunction?:
-    | InvokeFunctionWithRetry
-    | undefined;
-  /** Instructions for invoking a container with retries as needed. */
-  invokeContainer?:
-    | InvokeContainerWithRetry
-    | undefined;
-  /** Instructions for broadcasting to API gateway websocket once. */
-  gatewayWebsocketBroadcast?: GatewayWebsocketBroadcast | undefined;
-}
-
-/** Rule for activating a IoT Core Broker trigger. */
-export interface Trigger_IoTBrokerMessage {
-  /** ID of the IoT Core broker. */
-  brokerId: string;
-  /** MQTT topic whose messages activate the trigger. */
-  mqttTopic: string;
-  /** Batch settings for processing events. */
-  batchSettings:
-    | BatchSettings
-    | undefined;
-  /** Instructions for invoking a function with retries as needed. */
-  invokeFunction?:
-    | InvokeFunctionWithRetry
-    | undefined;
-  /** Instructions for invoking a container with retries as needed. */
-  invokeContainer?:
-    | InvokeContainerWithRetry
-    | undefined;
-  /** Instructions for broadcasting to API gateway websocket once. */
-  gatewayWebsocketBroadcast?: GatewayWebsocketBroadcast | undefined;
 }
 
 /** A single function invocation. */
@@ -1076,8 +1006,6 @@ function createBaseTrigger_Rule(): Trigger_Rule {
   return {
     timer: undefined,
     messageQueue: undefined,
-    iotMessage: undefined,
-    iotBrokerMessage: undefined,
     objectStorage: undefined,
     containerRegistry: undefined,
     cloudLogs: undefined,
@@ -1095,12 +1023,6 @@ export const Trigger_Rule: MessageFns<Trigger_Rule> = {
     }
     if (message.messageQueue !== undefined) {
       Trigger_MessageQueue.encode(message.messageQueue, writer.uint32(26).fork()).join();
-    }
-    if (message.iotMessage !== undefined) {
-      Trigger_IoTMessage.encode(message.iotMessage, writer.uint32(34).fork()).join();
-    }
-    if (message.iotBrokerMessage !== undefined) {
-      Trigger_IoTBrokerMessage.encode(message.iotBrokerMessage, writer.uint32(114).fork()).join();
     }
     if (message.objectStorage !== undefined) {
       Trigger_ObjectStorage.encode(message.objectStorage, writer.uint32(42).fork()).join();
@@ -1153,22 +1075,6 @@ export const Trigger_Rule: MessageFns<Trigger_Rule> = {
             }
 
             message.messageQueue = Trigger_MessageQueue.decode(reader, reader.uint32());
-            continue;
-          }
-          case 4: {
-            if (tag !== 34) {
-              break;
-            }
-
-            message.iotMessage = Trigger_IoTMessage.decode(reader, reader.uint32());
-            continue;
-          }
-          case 14: {
-            if (tag !== 114) {
-              break;
-            }
-
-            message.iotBrokerMessage = Trigger_IoTBrokerMessage.decode(reader, reader.uint32());
             continue;
           }
           case 5: {
@@ -1249,12 +1155,6 @@ export const Trigger_Rule: MessageFns<Trigger_Rule> = {
       : undefined;
     message.messageQueue = (object.messageQueue !== undefined && object.messageQueue !== null)
       ? Trigger_MessageQueue.fromPartial(object.messageQueue)
-      : undefined;
-    message.iotMessage = (object.iotMessage !== undefined && object.iotMessage !== null)
-      ? Trigger_IoTMessage.fromPartial(object.iotMessage)
-      : undefined;
-    message.iotBrokerMessage = (object.iotBrokerMessage !== undefined && object.iotBrokerMessage !== null)
-      ? Trigger_IoTBrokerMessage.fromPartial(object.iotBrokerMessage)
       : undefined;
     message.objectStorage = (object.objectStorage !== undefined && object.objectStorage !== null)
       ? Trigger_ObjectStorage.fromPartial(object.objectStorage)
@@ -2240,281 +2140,6 @@ export const Trigger_MessageQueue: MessageFns<Trigger_MessageQueue> = {
     message.startWorkflow = (object.startWorkflow !== undefined && object.startWorkflow !== null)
       ? StartWorkflowOnce.fromPartial(object.startWorkflow)
       : undefined;
-    return message;
-  },
-};
-
-function createBaseTrigger_IoTMessage(): Trigger_IoTMessage {
-  return {
-    registryId: "",
-    deviceId: "",
-    mqttTopic: "",
-    batchSettings: undefined,
-    invokeFunction: undefined,
-    invokeContainer: undefined,
-    gatewayWebsocketBroadcast: undefined,
-  };
-}
-
-export const Trigger_IoTMessage: MessageFns<Trigger_IoTMessage> = {
-  encode(message: Trigger_IoTMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.registryId !== "") {
-      writer.uint32(10).string(message.registryId);
-    }
-    if (message.deviceId !== "") {
-      writer.uint32(18).string(message.deviceId);
-    }
-    if (message.mqttTopic !== "") {
-      writer.uint32(26).string(message.mqttTopic);
-    }
-    if (message.batchSettings !== undefined) {
-      BatchSettings.encode(message.batchSettings, writer.uint32(34).fork()).join();
-    }
-    if (message.invokeFunction !== undefined) {
-      InvokeFunctionWithRetry.encode(message.invokeFunction, writer.uint32(810).fork()).join();
-    }
-    if (message.invokeContainer !== undefined) {
-      InvokeContainerWithRetry.encode(message.invokeContainer, writer.uint32(818).fork()).join();
-    }
-    if (message.gatewayWebsocketBroadcast !== undefined) {
-      GatewayWebsocketBroadcast.encode(message.gatewayWebsocketBroadcast, writer.uint32(826).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): Trigger_IoTMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
-    if (previousRecursionDepth >= 100) {
-      throw new globalThis.Error("protobuf decode recursion limit exceeded");
-    }
-    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
-    try {
-      const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTrigger_IoTMessage();
-      while (reader.pos < end) {
-        const tag = reader.uint32();
-        switch (tag >>> 3) {
-          case 1: {
-            if (tag !== 10) {
-              break;
-            }
-
-            message.registryId = reader.string();
-            continue;
-          }
-          case 2: {
-            if (tag !== 18) {
-              break;
-            }
-
-            message.deviceId = reader.string();
-            continue;
-          }
-          case 3: {
-            if (tag !== 26) {
-              break;
-            }
-
-            message.mqttTopic = reader.string();
-            continue;
-          }
-          case 4: {
-            if (tag !== 34) {
-              break;
-            }
-
-            message.batchSettings = BatchSettings.decode(reader, reader.uint32());
-            continue;
-          }
-          case 101: {
-            if (tag !== 810) {
-              break;
-            }
-
-            message.invokeFunction = InvokeFunctionWithRetry.decode(reader, reader.uint32());
-            continue;
-          }
-          case 102: {
-            if (tag !== 818) {
-              break;
-            }
-
-            message.invokeContainer = InvokeContainerWithRetry.decode(reader, reader.uint32());
-            continue;
-          }
-          case 103: {
-            if (tag !== 826) {
-              break;
-            }
-
-            message.gatewayWebsocketBroadcast = GatewayWebsocketBroadcast.decode(reader, reader.uint32());
-            continue;
-          }
-        }
-        if ((tag & 7) === 4 || tag === 0) {
-          break;
-        }
-        reader.skip(tag & 7);
-      }
-      return message;
-    } finally {
-      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
-    }
-  },
-
-  create<I extends Exact<DeepPartial<Trigger_IoTMessage>, I>>(base?: I): Trigger_IoTMessage {
-    return Trigger_IoTMessage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<Trigger_IoTMessage>, I>>(object: I): Trigger_IoTMessage {
-    const message = createBaseTrigger_IoTMessage();
-    message.registryId = object.registryId ?? "";
-    message.deviceId = object.deviceId ?? "";
-    message.mqttTopic = object.mqttTopic ?? "";
-    message.batchSettings = (object.batchSettings !== undefined && object.batchSettings !== null)
-      ? BatchSettings.fromPartial(object.batchSettings)
-      : undefined;
-    message.invokeFunction = (object.invokeFunction !== undefined && object.invokeFunction !== null)
-      ? InvokeFunctionWithRetry.fromPartial(object.invokeFunction)
-      : undefined;
-    message.invokeContainer = (object.invokeContainer !== undefined && object.invokeContainer !== null)
-      ? InvokeContainerWithRetry.fromPartial(object.invokeContainer)
-      : undefined;
-    message.gatewayWebsocketBroadcast =
-      (object.gatewayWebsocketBroadcast !== undefined && object.gatewayWebsocketBroadcast !== null)
-        ? GatewayWebsocketBroadcast.fromPartial(object.gatewayWebsocketBroadcast)
-        : undefined;
-    return message;
-  },
-};
-
-function createBaseTrigger_IoTBrokerMessage(): Trigger_IoTBrokerMessage {
-  return {
-    brokerId: "",
-    mqttTopic: "",
-    batchSettings: undefined,
-    invokeFunction: undefined,
-    invokeContainer: undefined,
-    gatewayWebsocketBroadcast: undefined,
-  };
-}
-
-export const Trigger_IoTBrokerMessage: MessageFns<Trigger_IoTBrokerMessage> = {
-  encode(message: Trigger_IoTBrokerMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.brokerId !== "") {
-      writer.uint32(10).string(message.brokerId);
-    }
-    if (message.mqttTopic !== "") {
-      writer.uint32(18).string(message.mqttTopic);
-    }
-    if (message.batchSettings !== undefined) {
-      BatchSettings.encode(message.batchSettings, writer.uint32(26).fork()).join();
-    }
-    if (message.invokeFunction !== undefined) {
-      InvokeFunctionWithRetry.encode(message.invokeFunction, writer.uint32(810).fork()).join();
-    }
-    if (message.invokeContainer !== undefined) {
-      InvokeContainerWithRetry.encode(message.invokeContainer, writer.uint32(818).fork()).join();
-    }
-    if (message.gatewayWebsocketBroadcast !== undefined) {
-      GatewayWebsocketBroadcast.encode(message.gatewayWebsocketBroadcast, writer.uint32(826).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): Trigger_IoTBrokerMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
-    if (previousRecursionDepth >= 100) {
-      throw new globalThis.Error("protobuf decode recursion limit exceeded");
-    }
-    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
-    try {
-      const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTrigger_IoTBrokerMessage();
-      while (reader.pos < end) {
-        const tag = reader.uint32();
-        switch (tag >>> 3) {
-          case 1: {
-            if (tag !== 10) {
-              break;
-            }
-
-            message.brokerId = reader.string();
-            continue;
-          }
-          case 2: {
-            if (tag !== 18) {
-              break;
-            }
-
-            message.mqttTopic = reader.string();
-            continue;
-          }
-          case 3: {
-            if (tag !== 26) {
-              break;
-            }
-
-            message.batchSettings = BatchSettings.decode(reader, reader.uint32());
-            continue;
-          }
-          case 101: {
-            if (tag !== 810) {
-              break;
-            }
-
-            message.invokeFunction = InvokeFunctionWithRetry.decode(reader, reader.uint32());
-            continue;
-          }
-          case 102: {
-            if (tag !== 818) {
-              break;
-            }
-
-            message.invokeContainer = InvokeContainerWithRetry.decode(reader, reader.uint32());
-            continue;
-          }
-          case 103: {
-            if (tag !== 826) {
-              break;
-            }
-
-            message.gatewayWebsocketBroadcast = GatewayWebsocketBroadcast.decode(reader, reader.uint32());
-            continue;
-          }
-        }
-        if ((tag & 7) === 4 || tag === 0) {
-          break;
-        }
-        reader.skip(tag & 7);
-      }
-      return message;
-    } finally {
-      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
-    }
-  },
-
-  create<I extends Exact<DeepPartial<Trigger_IoTBrokerMessage>, I>>(base?: I): Trigger_IoTBrokerMessage {
-    return Trigger_IoTBrokerMessage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<Trigger_IoTBrokerMessage>, I>>(object: I): Trigger_IoTBrokerMessage {
-    const message = createBaseTrigger_IoTBrokerMessage();
-    message.brokerId = object.brokerId ?? "";
-    message.mqttTopic = object.mqttTopic ?? "";
-    message.batchSettings = (object.batchSettings !== undefined && object.batchSettings !== null)
-      ? BatchSettings.fromPartial(object.batchSettings)
-      : undefined;
-    message.invokeFunction = (object.invokeFunction !== undefined && object.invokeFunction !== null)
-      ? InvokeFunctionWithRetry.fromPartial(object.invokeFunction)
-      : undefined;
-    message.invokeContainer = (object.invokeContainer !== undefined && object.invokeContainer !== null)
-      ? InvokeContainerWithRetry.fromPartial(object.invokeContainer)
-      : undefined;
-    message.gatewayWebsocketBroadcast =
-      (object.gatewayWebsocketBroadcast !== undefined && object.gatewayWebsocketBroadcast !== null)
-        ? GatewayWebsocketBroadcast.fromPartial(object.gatewayWebsocketBroadcast)
-        : undefined;
     return message;
   },
 };
@@ -4136,8 +3761,6 @@ export declare namespace Trigger_Rule {
   type Input = {
     timer?: Trigger_Timer.Input;
     messageQueue?: Trigger_MessageQueue.Input;
-    iotMessage?: Trigger_IoTMessage.Input;
-    iotBrokerMessage?: Trigger_IoTBrokerMessage.Input;
     objectStorage?: Trigger_ObjectStorage.Input;
     containerRegistry?: Trigger_ContainerRegistry.Input;
     cloudLogs?: Trigger_CloudLogs.Input;
@@ -4222,29 +3845,6 @@ export declare namespace Trigger_MessageQueue {
     invokeContainer?: InvokeContainerOnce.Input;
     gatewayWebsocketBroadcast?: GatewayWebsocketBroadcast.Input;
     startWorkflow?: StartWorkflowOnce.Input;
-  };
-}
-
-export declare namespace Trigger_IoTMessage {
-  type Input = {
-    registryId: string;
-    deviceId?: string;
-    mqttTopic?: string;
-    batchSettings?: BatchSettings.Input;
-    invokeFunction?: InvokeFunctionWithRetry.Input;
-    invokeContainer?: InvokeContainerWithRetry.Input;
-    gatewayWebsocketBroadcast?: GatewayWebsocketBroadcast.Input;
-  };
-}
-
-export declare namespace Trigger_IoTBrokerMessage {
-  type Input = {
-    brokerId: string;
-    mqttTopic?: string;
-    batchSettings?: BatchSettings.Input;
-    invokeFunction?: InvokeFunctionWithRetry.Input;
-    invokeContainer?: InvokeContainerWithRetry.Input;
-    gatewayWebsocketBroadcast?: GatewayWebsocketBroadcast.Input;
   };
 }
 

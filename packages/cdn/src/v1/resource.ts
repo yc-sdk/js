@@ -7,6 +7,7 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@yc-sdk/core/wire";
 import { Timestamp } from "@yc-sdk/core/google/protobuf";
+import { BoolValue } from "@yc-sdk/core/google/protobuf";
 
 /**
  * This option defines the protocol that will be used by CDN servers to request
@@ -577,7 +578,11 @@ export interface ResourceOptions {
     | ResourceOptions_ReferrerACLOption
     | undefined;
   /** Configuration for serving a static HTTP response instead of fetching from origin. */
-  staticResponse: ResourceOptions_StaticResponseOption | undefined;
+  staticResponse:
+    | ResourceOptions_StaticResponseOption
+    | undefined;
+  /** Image processing settings for the resource. Enabling image processing requires origin shielding. */
+  imageResizer: ResourceOptions_ImageResizerOption | undefined;
 }
 
 /** Set up bool values. */
@@ -988,6 +993,20 @@ export interface ResourceOptions_StaticResponseOption {
    * For other codes - body
    */
   content: string;
+}
+
+export interface ResourceOptions_ImageResizerOption {
+  /** Enables image processing. Setting this to false keeps the signing keys. */
+  enabled:
+    | boolean
+    | undefined;
+  /** Replaces the signing keys. Omit to keep them or supply an empty list to clear them. */
+  secrets: ImageResizerSecrets | undefined;
+}
+
+export interface ImageResizerSecrets {
+  /** Up to four signing keys of at most 256 bytes each. */
+  values: string[];
 }
 
 /** A set of the personal SSL certificate parameters. */
@@ -1517,6 +1536,7 @@ function createBaseResourceOptions(): ResourceOptions {
     geoAcl: undefined,
     referrerAcl: undefined,
     staticResponse: undefined,
+    imageResizer: undefined,
   };
 }
 
@@ -1602,6 +1622,9 @@ export const ResourceOptions: MessageFns<ResourceOptions> = {
     }
     if (message.staticResponse !== undefined) {
       ResourceOptions_StaticResponseOption.encode(message.staticResponse, writer.uint32(218).fork()).join();
+    }
+    if (message.imageResizer !== undefined) {
+      ResourceOptions_ImageResizerOption.encode(message.imageResizer, writer.uint32(226).fork()).join();
     }
     return writer;
   },
@@ -1835,6 +1858,14 @@ export const ResourceOptions: MessageFns<ResourceOptions> = {
             message.staticResponse = ResourceOptions_StaticResponseOption.decode(reader, reader.uint32());
             continue;
           }
+          case 28: {
+            if (tag !== 226) {
+              break;
+            }
+
+            message.imageResizer = ResourceOptions_ImageResizerOption.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1933,6 +1964,9 @@ export const ResourceOptions: MessageFns<ResourceOptions> = {
       : undefined;
     message.staticResponse = (object.staticResponse !== undefined && object.staticResponse !== null)
       ? ResourceOptions_StaticResponseOption.fromPartial(object.staticResponse)
+      : undefined;
+    message.imageResizer = (object.imageResizer !== undefined && object.imageResizer !== null)
+      ? ResourceOptions_ImageResizerOption.fromPartial(object.imageResizer)
       : undefined;
     return message;
   },
@@ -3915,6 +3949,134 @@ export const ResourceOptions_StaticResponseOption: MessageFns<ResourceOptions_St
   },
 };
 
+function createBaseResourceOptions_ImageResizerOption(): ResourceOptions_ImageResizerOption {
+  return { enabled: undefined, secrets: undefined };
+}
+
+export const ResourceOptions_ImageResizerOption: MessageFns<ResourceOptions_ImageResizerOption> = {
+  encode(message: ResourceOptions_ImageResizerOption, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.enabled !== undefined) {
+      BoolValue.encode({ value: message.enabled! }, writer.uint32(10).fork()).join();
+    }
+    if (message.secrets !== undefined) {
+      ImageResizerSecrets.encode(message.secrets, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ResourceOptions_ImageResizerOption {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseResourceOptions_ImageResizerOption();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.enabled = BoolValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.secrets = ImageResizerSecrets.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<ResourceOptions_ImageResizerOption>, I>>(
+    base?: I,
+  ): ResourceOptions_ImageResizerOption {
+    return ResourceOptions_ImageResizerOption.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ResourceOptions_ImageResizerOption>, I>>(
+    object: I,
+  ): ResourceOptions_ImageResizerOption {
+    const message = createBaseResourceOptions_ImageResizerOption();
+    message.enabled = object.enabled ?? undefined;
+    message.secrets = (object.secrets !== undefined && object.secrets !== null)
+      ? ImageResizerSecrets.fromPartial(object.secrets)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseImageResizerSecrets(): ImageResizerSecrets {
+  return { values: [] };
+}
+
+export const ImageResizerSecrets: MessageFns<ImageResizerSecrets> = {
+  encode(message: ImageResizerSecrets, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.values) {
+      writer.uint32(10).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ImageResizerSecrets {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseImageResizerSecrets();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.values.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<ImageResizerSecrets>, I>>(base?: I): ImageResizerSecrets {
+    return ImageResizerSecrets.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ImageResizerSecrets>, I>>(object: I): ImageResizerSecrets {
+    const message = createBaseImageResizerSecrets();
+    message.values = object.values?.map((e) => e) || [];
+    return message;
+  },
+};
+
 function createBaseSSLTargetCertificate(): SSLTargetCertificate {
   return { type: SSLCertificateType.SSL_CERTIFICATE_TYPE_UNSPECIFIED, data: undefined };
 }
@@ -4326,6 +4488,7 @@ export declare namespace ResourceOptions {
     geoAcl?: ResourceOptions_GeoACLOption.Input;
     referrerAcl?: ResourceOptions_ReferrerACLOption.Input;
     staticResponse?: ResourceOptions_StaticResponseOption.Input;
+    imageResizer?: ResourceOptions_ImageResizerOption.Input;
   };
 }
 
@@ -4489,6 +4652,19 @@ export declare namespace ResourceOptions_StaticResponseOption {
     enabled?: boolean;
     code?: bigint;
     content?: string;
+  };
+}
+
+export declare namespace ResourceOptions_ImageResizerOption {
+  type Input = {
+    enabled?: boolean | undefined;
+    secrets?: ImageResizerSecrets.Input;
+  };
+}
+
+export declare namespace ImageResizerSecrets {
+  type Input = {
+    values?: string[];
   };
 }
 

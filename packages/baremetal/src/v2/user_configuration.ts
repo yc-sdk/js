@@ -191,6 +191,12 @@ export interface UserConfiguration {
   deviceId: string;
   /** Type of server determined by the selected configuration. Ignored on input. */
   serverType: ServerType;
+  /**
+   * ID of the product selected for the server order.
+   * Use the key of a configuration label of type `server_product`.
+   * Leave empty to order a general-purpose server.
+   */
+  serverProductId: string;
 }
 
 function createBaseUserCPU(): UserCPU {
@@ -679,6 +685,7 @@ function createBaseUserConfiguration(): UserConfiguration {
     mountingAvailability: MountingAvailability.MOUNTING_AVAILABILITY_UNSPECIFIED,
     deviceId: "",
     serverType: ServerType.SERVER_TYPE_UNSPECIFIED,
+    serverProductId: "",
   };
 }
 
@@ -710,6 +717,9 @@ export const UserConfiguration: MessageFns<UserConfiguration> = {
     }
     if (message.serverType !== ServerType.SERVER_TYPE_UNSPECIFIED) {
       writer.uint32(112).int32(serverTypeToNumber(message.serverType));
+    }
+    if (message.serverProductId !== "") {
+      writer.uint32(138).string(message.serverProductId);
     }
     return writer;
   },
@@ -799,6 +809,14 @@ export const UserConfiguration: MessageFns<UserConfiguration> = {
             message.serverType = serverTypeFromJSON(reader.int32());
             continue;
           }
+          case 17: {
+            if (tag !== 138) {
+              break;
+            }
+
+            message.serverProductId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -827,6 +845,7 @@ export const UserConfiguration: MessageFns<UserConfiguration> = {
       MountingAvailability.MOUNTING_AVAILABILITY_UNSPECIFIED;
     message.deviceId = object.deviceId ?? "";
     message.serverType = object.serverType ?? ServerType.SERVER_TYPE_UNSPECIFIED;
+    message.serverProductId = object.serverProductId ?? "";
     return message;
   },
 };
@@ -913,5 +932,6 @@ export declare namespace UserConfiguration {
     mountingAvailability?: MountingAvailability;
     deviceId?: string;
     serverType?: ServerType;
+    serverProductId?: string;
   };
 }

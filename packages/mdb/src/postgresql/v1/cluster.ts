@@ -11,6 +11,7 @@ import { BoolValue, Int64Value, StringValue } from "@yc-sdk/core/google/protobuf
 import { TimeOfDay } from "@yc-sdk/core/google/type";
 import { ClusterConnectionManager } from "../../v1/connectionmanager.js";
 import { MaintenanceWindows } from "../../v1/maintenance.js";
+import { BalancerConfig } from "./balancer.js";
 import { ClientTLSMode, clientTLSModeFromJSON, clientTLSModeToNumber } from "./client_tls_mode.js";
 import { PostgresqlHostConfig11 } from "./config/host11.js";
 import { PostgresqlHostConfig12 } from "./config/host12.js";
@@ -440,6 +441,10 @@ export interface ClusterConfig {
   /** Cluster-wide Connection Manager integration configuration */
   connectionManager:
     | ClusterConnectionManager
+    | undefined;
+  /** Configuration of PostgreSQL load balancer. */
+  balancerConfig:
+    | BalancerConfig
     | undefined;
   /** Configuration of managed pg_repack. */
   managedRepack:
@@ -1491,6 +1496,7 @@ function createBaseClusterConfig(): ClusterConfig {
     diskSizeAutoscaling: undefined,
     fullVersion: "",
     connectionManager: undefined,
+    balancerConfig: undefined,
     managedRepack: undefined,
     clientTlsMode: ClientTLSMode.CLIENT_TLS_MODE_UNSPECIFIED,
   };
@@ -1575,6 +1581,9 @@ export const ClusterConfig: MessageFns<ClusterConfig> = {
     }
     if (message.connectionManager !== undefined) {
       ClusterConnectionManager.encode(message.connectionManager, writer.uint32(258).fork()).join();
+    }
+    if (message.balancerConfig !== undefined) {
+      BalancerConfig.encode(message.balancerConfig, writer.uint32(266).fork()).join();
     }
     if (message.managedRepack !== undefined) {
       ManagedRepack.encode(message.managedRepack, writer.uint32(274).fork()).join();
@@ -1806,6 +1815,14 @@ export const ClusterConfig: MessageFns<ClusterConfig> = {
             message.connectionManager = ClusterConnectionManager.decode(reader, reader.uint32());
             continue;
           }
+          case 33: {
+            if (tag !== 266) {
+              break;
+            }
+
+            message.balancerConfig = BalancerConfig.decode(reader, reader.uint32());
+            continue;
+          }
           case 34: {
             if (tag !== 274) {
               break;
@@ -1914,6 +1931,9 @@ export const ClusterConfig: MessageFns<ClusterConfig> = {
     message.fullVersion = object.fullVersion ?? "";
     message.connectionManager = (object.connectionManager !== undefined && object.connectionManager !== null)
       ? ClusterConnectionManager.fromPartial(object.connectionManager)
+      : undefined;
+    message.balancerConfig = (object.balancerConfig !== undefined && object.balancerConfig !== null)
+      ? BalancerConfig.fromPartial(object.balancerConfig)
       : undefined;
     message.managedRepack = (object.managedRepack !== undefined && object.managedRepack !== null)
       ? ManagedRepack.fromPartial(object.managedRepack)
@@ -3111,6 +3131,7 @@ export declare namespace ClusterConfig {
     diskSizeAutoscaling?: DiskSizeAutoscaling.Input;
     fullVersion?: string;
     connectionManager?: ClusterConnectionManager.Input;
+    balancerConfig?: BalancerConfig.Input;
     managedRepack?: ManagedRepack.Input;
     clientTlsMode?: ClientTLSMode;
   };

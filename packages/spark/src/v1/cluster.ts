@@ -553,15 +553,15 @@ export interface Metastore {
 /** Logging Config. */
 export interface LoggingConfig {
   /**
-   * Unsupported. Ignored. Configure monium to enable delivery.
+   * Deprecated. Use monium instead.
+   * On create, true enables Monium delivery to the cluster folder.
    * To disable delivery on update, clear logging with the logging update mask.
    *
    * @deprecated
    */
   enabled: boolean;
   /**
-   * Logs should be written to default log group for specified folder.
-   * Unsupported. Requests specifying this destination are rejected. Use monium instead.
+   * Legacy Cloud Logging folder ID. Ignored on create.
    *
    * @deprecated
    */
@@ -569,15 +569,14 @@ export interface LoggingConfig {
     | string
     | undefined;
   /**
-   * Logging Group ID.
-   * Unsupported. Requests specifying this destination are rejected. Use monium instead.
+   * Deprecated. Use monium to enable log delivery. This Cloud Logging group ID is ignored on create.
    *
    * @deprecated
    */
   logGroupId?:
     | string
     | undefined;
-  /** Required to enable log delivery. An empty Monium configuration uses the default cluster. */
+  /** Enables log delivery to Monium. An empty configuration uses the default cluster. */
   monium?: LoggingConfig_MoniumLoggingConfig | undefined;
 }
 

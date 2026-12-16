@@ -118,6 +118,42 @@ export interface GetBackupRequest {
   folderId: string;
 }
 
+export interface CreateExportRequest {
+  /** Folder ID of the backup. */
+  folderId: string;
+  /** ID of the backup to export. */
+  backupId: string;
+  /** Destination settings for the exported disk images. */
+  settings: ExportSettings | undefined;
+}
+
+export interface ExportSettings {
+  /**
+   * Object Storage bucket receiving the exported RAW disk images.
+   * The bucket must belong to the same cloud as the backup.
+   */
+  bucket: string;
+  /** Object key prefix for exported disk images. */
+  prefix: string;
+}
+
+export interface CreateExportMetadata {
+  /** ID of the backup being exported. */
+  backupId: string;
+}
+
+export interface CreateExportResponse {
+  /** Export operations for the disks in the backup. */
+  exports: CreateExportResponse_DiskExport[];
+}
+
+export interface CreateExportResponse_DiskExport {
+  /** ID of the disk being exported. */
+  diskId: string;
+  /** ID of the operation tracking the disk export to completion. */
+  operationId: string;
+}
+
 export interface StartRecoveryRequest {
   /** Destination Compute Cloud instance ID to which backup should be applied. */
   computeInstanceId: string;
@@ -1079,6 +1115,333 @@ export const GetBackupRequest: MessageFns<GetBackupRequest> = {
     const message = createBaseGetBackupRequest();
     message.backupId = object.backupId ?? "";
     message.folderId = object.folderId ?? "";
+    return message;
+  },
+};
+
+function createBaseCreateExportRequest(): CreateExportRequest {
+  return { folderId: "", backupId: "", settings: undefined };
+}
+
+export const CreateExportRequest: MessageFns<CreateExportRequest> = {
+  encode(message: CreateExportRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.folderId !== "") {
+      writer.uint32(10).string(message.folderId);
+    }
+    if (message.backupId !== "") {
+      writer.uint32(18).string(message.backupId);
+    }
+    if (message.settings !== undefined) {
+      ExportSettings.encode(message.settings, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateExportRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateExportRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.folderId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.backupId = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.settings = ExportSettings.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<CreateExportRequest>, I>>(base?: I): CreateExportRequest {
+    return CreateExportRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateExportRequest>, I>>(object: I): CreateExportRequest {
+    const message = createBaseCreateExportRequest();
+    message.folderId = object.folderId ?? "";
+    message.backupId = object.backupId ?? "";
+    message.settings = (object.settings !== undefined && object.settings !== null)
+      ? ExportSettings.fromPartial(object.settings)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseExportSettings(): ExportSettings {
+  return { bucket: "", prefix: "" };
+}
+
+export const ExportSettings: MessageFns<ExportSettings> = {
+  encode(message: ExportSettings, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.bucket !== "") {
+      writer.uint32(10).string(message.bucket);
+    }
+    if (message.prefix !== "") {
+      writer.uint32(18).string(message.prefix);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ExportSettings {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseExportSettings();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.bucket = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.prefix = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<ExportSettings>, I>>(base?: I): ExportSettings {
+    return ExportSettings.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ExportSettings>, I>>(object: I): ExportSettings {
+    const message = createBaseExportSettings();
+    message.bucket = object.bucket ?? "";
+    message.prefix = object.prefix ?? "";
+    return message;
+  },
+};
+
+function createBaseCreateExportMetadata(): CreateExportMetadata {
+  return { backupId: "" };
+}
+
+export const CreateExportMetadata: MessageFns<CreateExportMetadata> = {
+  encode(message: CreateExportMetadata, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.backupId !== "") {
+      writer.uint32(10).string(message.backupId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateExportMetadata {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateExportMetadata();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.backupId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<CreateExportMetadata>, I>>(base?: I): CreateExportMetadata {
+    return CreateExportMetadata.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateExportMetadata>, I>>(object: I): CreateExportMetadata {
+    const message = createBaseCreateExportMetadata();
+    message.backupId = object.backupId ?? "";
+    return message;
+  },
+};
+
+function createBaseCreateExportResponse(): CreateExportResponse {
+  return { exports: [] };
+}
+
+export const CreateExportResponse: MessageFns<CreateExportResponse> = {
+  encode(message: CreateExportResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.exports) {
+      CreateExportResponse_DiskExport.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateExportResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateExportResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.exports.push(CreateExportResponse_DiskExport.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<CreateExportResponse>, I>>(base?: I): CreateExportResponse {
+    return CreateExportResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateExportResponse>, I>>(object: I): CreateExportResponse {
+    const message = createBaseCreateExportResponse();
+    message.exports = object.exports?.map((e) => CreateExportResponse_DiskExport.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCreateExportResponse_DiskExport(): CreateExportResponse_DiskExport {
+  return { diskId: "", operationId: "" };
+}
+
+export const CreateExportResponse_DiskExport: MessageFns<CreateExportResponse_DiskExport> = {
+  encode(message: CreateExportResponse_DiskExport, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.diskId !== "") {
+      writer.uint32(10).string(message.diskId);
+    }
+    if (message.operationId !== "") {
+      writer.uint32(18).string(message.operationId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateExportResponse_DiskExport {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateExportResponse_DiskExport();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.diskId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.operationId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<CreateExportResponse_DiskExport>, I>>(base?: I): CreateExportResponse_DiskExport {
+    return CreateExportResponse_DiskExport.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateExportResponse_DiskExport>, I>>(
+    object: I,
+  ): CreateExportResponse_DiskExport {
+    const message = createBaseCreateExportResponse_DiskExport();
+    message.diskId = object.diskId ?? "";
+    message.operationId = object.operationId ?? "";
     return message;
   },
 };
@@ -2122,6 +2485,123 @@ export const BackupServiceDefinition = {
       },
     },
     /**
+     * Creates export tasks for all disks in the backup.
+     * The returned operation completes when the disk export operations have been created.
+     */
+    createExport: {
+      name: "CreateExport",
+      requestType: CreateExportRequest as typeof CreateExportRequest,
+      requestStream: false,
+      responseType: Operation as typeof Operation,
+      responseStream: false,
+      options: {
+        _unknownFields: {
+          698674: [
+            new Uint8Array([
+              44,
+              10,
+              20,
+              67,
+              114,
+              101,
+              97,
+              116,
+              101,
+              69,
+              120,
+              112,
+              111,
+              114,
+              116,
+              77,
+              101,
+              116,
+              97,
+              100,
+              97,
+              116,
+              97,
+              18,
+              20,
+              67,
+              114,
+              101,
+              97,
+              116,
+              101,
+              69,
+              120,
+              112,
+              111,
+              114,
+              116,
+              82,
+              101,
+              115,
+              112,
+              111,
+              110,
+              115,
+              101,
+            ]) as Uint8Array,
+          ],
+          578365826: [
+            new Uint8Array([
+              48,
+              58,
+              1,
+              42,
+              34,
+              43,
+              47,
+              98,
+              97,
+              99,
+              107,
+              117,
+              112,
+              47,
+              118,
+              49,
+              47,
+              98,
+              97,
+              99,
+              107,
+              117,
+              112,
+              115,
+              47,
+              123,
+              98,
+              97,
+              99,
+              107,
+              117,
+              112,
+              95,
+              105,
+              100,
+              125,
+              58,
+              99,
+              114,
+              101,
+              97,
+              116,
+              101,
+              69,
+              120,
+              112,
+              111,
+              114,
+              116,
+            ]) as Uint8Array,
+          ],
+        },
+      },
+    },
+    /**
      * Start recovery process of specified backup to specific Compute Cloud instance.
      * For details, see [Restoring a VM from a backup](/docs/backup/operations/backup-vm/recover).
      */
@@ -2594,6 +3074,40 @@ export declare namespace GetBackupRequest {
   type Input = {
     backupId: string;
     folderId: string;
+  };
+}
+
+export declare namespace CreateExportRequest {
+  type Input = {
+    folderId: string;
+    backupId: string;
+    settings: ExportSettings.Input;
+  };
+}
+
+export declare namespace ExportSettings {
+  type Input = {
+    bucket: string;
+    prefix?: string;
+  };
+}
+
+export declare namespace CreateExportMetadata {
+  type Input = {
+    backupId?: string;
+  };
+}
+
+export declare namespace CreateExportResponse {
+  type Input = {
+    exports?: CreateExportResponse_DiskExport.Input[];
+  };
+}
+
+export declare namespace CreateExportResponse_DiskExport {
+  type Input = {
+    diskId?: string;
+    operationId?: string;
   };
 }
 

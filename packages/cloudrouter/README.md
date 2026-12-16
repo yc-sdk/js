@@ -10,7 +10,7 @@ npm i @yc-sdk/core @yc-sdk/cloudrouter
 
 ## Subpaths
 
-- `@yc-sdk/cloudrouter/v1`: `RoutingInstanceClient`
+- `@yc-sdk/cloudrouter/v1`: `RoutingInstanceClient`, `ZonalShiftClient`
 
 ## License
 

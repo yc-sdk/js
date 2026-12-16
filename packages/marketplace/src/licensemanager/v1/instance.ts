@@ -69,6 +69,8 @@ export const Instance_State = {
   DEPRECATED: "DEPRECATED",
   /** DELETED - Subscription deleted. */
   DELETED: "DELETED",
+  /** PURCHASE_CANCELLED - The initial purchase was cancelled before its first billing event. */
+  PURCHASE_CANCELLED: "PURCHASE_CANCELLED",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;
 
@@ -82,6 +84,7 @@ export namespace Instance_State {
   export type EXPIRED = typeof Instance_State.EXPIRED;
   export type DEPRECATED = typeof Instance_State.DEPRECATED;
   export type DELETED = typeof Instance_State.DELETED;
+  export type PURCHASE_CANCELLED = typeof Instance_State.PURCHASE_CANCELLED;
   export type UNRECOGNIZED = typeof Instance_State.UNRECOGNIZED;
 }
 
@@ -108,6 +111,9 @@ export function instance_StateFromJSON(object: any): Instance_State {
     case 6:
     case "DELETED":
       return Instance_State.DELETED;
+    case 7:
+    case "PURCHASE_CANCELLED":
+      return Instance_State.PURCHASE_CANCELLED;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -131,6 +137,8 @@ export function instance_StateToNumber(object: Instance_State): number {
       return 5;
     case Instance_State.DELETED:
       return 6;
+    case Instance_State.PURCHASE_CANCELLED:
+      return 7;
     case Instance_State.UNRECOGNIZED:
     default:
       return -1;

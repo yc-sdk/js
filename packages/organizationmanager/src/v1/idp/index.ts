@@ -1,3 +1,5 @@
+export * from './password_auth_service.client.js';
+export * from './password_auth_service.js';
 export * from './synchronization_service.client.js';
 export * from './synchronization_service.js';
 export * from './synchronization_session_service.client.js';

@@ -3,7 +3,7 @@
 
 import { type CallOptions, YcClient, type YcOperation, type YcSdk } from '@yc-sdk/core';
 import { User } from './user.js';
-import { CommitPasswordMetadata, CommitPasswordRequest, ConvertToExternalUserMetadata, ConvertToExternalUserRequest, CreateUserMetadata, CreateUserRequest, DeleteUserMetadata, DeleteUserRequest, GeneratePasswordRequest, GeneratePasswordResponse, GetPasswordChangesRequest, GetPasswordChangesResponse, GetUserRequest, ListUsersRequest, ListUsersResponse, PasswordMetadata, ReactivateUserMetadata, ReactivateUserRequest, ResolveExternalIdsRequest, ResolveExternalIdsResponse, SetOthersPasswordMetadata, SetOthersPasswordRequest, SetOthersPasswordResponse, SetOwnPasswordMetadata, SetOwnPasswordRequest, SetOwnPasswordResponse, SetPasswordHashMetadata, SetPasswordHashRequest, SuspendUserMetadata, SuspendUserRequest, UpdateUserMetadata, UpdateUserRequest, UserServiceDefinition } from './user_service.js';
+import { CommitPasswordMetadata, CommitPasswordRequest, ConvertToExternalUserMetadata, ConvertToExternalUserRequest, CreateUserMetadata, CreateUserRequest, DeleteUserMetadata, DeleteUserRequest, GeneratePasswordRequest, GeneratePasswordResponse, GetPasswordChangesRequest, GetPasswordChangesResponse, GetUserBlockRequest, GetUserBlockResponse, GetUserRequest, ListUsersRequest, ListUsersResponse, PasswordMetadata, ReactivateUserMetadata, ReactivateUserRequest, RemoveUserBlockMetadata, RemoveUserBlockRequest, ResolveExternalIdsRequest, ResolveExternalIdsResponse, SetOthersPasswordMetadata, SetOthersPasswordRequest, SetOthersPasswordResponse, SetOwnPasswordMetadata, SetOwnPasswordRequest, SetOwnPasswordResponse, SetPasswordHashMetadata, SetPasswordHashRequest, SuspendUserMetadata, SuspendUserRequest, UpdateUserMetadata, UpdateUserRequest, UserServiceDefinition } from './user_service.js';
 import { Empty } from '@yc-sdk/core/google/protobuf';
 
 /**
@@ -116,6 +116,21 @@ export class UserClient extends YcClient {
    */
   resolveExternalIds(request: ResolveExternalIdsRequest.Input, options?: CallOptions): Promise<ResolveExternalIdsResponse> {
     return this.unary(UserServiceDefinition.methods.resolveExternalIds, request, options);
+  }
+
+  /**
+   * Returns the current sign-in block caused by failed password attempts for the specified user.
+   */
+  getUserBlock(request: GetUserBlockRequest.Input, options?: CallOptions): Promise<GetUserBlockResponse> {
+    return this.unary(UserServiceDefinition.methods.getUserBlock, request, options);
+  }
+
+  /**
+   * Removes all sign-in blocks caused by failed password attempts for the specified user
+   * and clears the user's failed attempt count.
+   */
+  removeUserBlock(request: RemoveUserBlockRequest.Input, options?: CallOptions): Promise<YcOperation<RemoveUserBlockMetadata, void>> {
+    return this.operation(UserServiceDefinition.methods.removeUserBlock, request, options, { metadata: RemoveUserBlockMetadata });
   }
 
   /**

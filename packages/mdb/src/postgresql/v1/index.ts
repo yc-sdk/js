@@ -4,6 +4,7 @@ export * from './backup_retention_policy_service.client.js';
 export * from './backup_retention_policy_service.js';
 export * from './backup_service.client.js';
 export * from './backup_service.js';
+export * from './balancer.js';
 export * from './change_freeze_service.client.js';
 export * from './change_freeze_service.js';
 export * from './client_tls_mode.js';

@@ -8,11 +8,14 @@
 
 /** ClientTLSMode defines how TLS is used for client connections to Odyssey. */
 export const ClientTLSMode = {
-  /** CLIENT_TLS_MODE_UNSPECIFIED - The mode is not set explicitly. The cluster uses the CLIENT_TLS_MODE_ALLOW rules. */
+  /**
+   * CLIENT_TLS_MODE_UNSPECIFIED - Create uses CLIENT_TLS_MODE_REQUIRE when the mode is omitted or unspecified.
+   * Existing clusters with no explicit mode use the CLIENT_TLS_MODE_ALLOW rules.
+   */
   CLIENT_TLS_MODE_UNSPECIFIED: "CLIENT_TLS_MODE_UNSPECIFIED",
   /**
-   * CLIENT_TLS_MODE_ALLOW - Default TLS rules: connections to hosts with public access require TLS,
-   * other client connections are accepted with or without TLS.
+   * CLIENT_TLS_MODE_ALLOW - Connections to hosts with public access require TLS.
+   * Other client connections are accepted with or without TLS.
    */
   CLIENT_TLS_MODE_ALLOW: "CLIENT_TLS_MODE_ALLOW",
   /** CLIENT_TLS_MODE_REQUIRE - Require TLS for client connections. */
