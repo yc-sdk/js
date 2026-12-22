@@ -125,7 +125,23 @@ export interface Cluster {
     | undefined;
   /** Log group where cluster stores cluster system logs, like audit, events, or controlplane logs. */
   logGroupId: string;
-  cilium?: Cilium | undefined;
+  cilium?:
+    | Cilium
+    | undefined;
+  /** Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO). */
+  nativeNetworking?:
+    | NativeNetworking
+    | undefined;
+  /** Managed Calico CNI. */
+  calico?:
+    | Calico
+    | undefined;
+  /** Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on. */
+  manageNetworkRoutes?:
+    | ManageNetworkRoutes
+    | undefined;
+  /** Bring-your-own CNI - service does not manage VPC routes. */
+  unmanagedNetworking?: UnmanagedNetworking | undefined;
   scheduledMaintenance: ScheduledMaintenance | undefined;
   workloadIdentityFederation: WorkloadIdentityFederation | undefined;
 }
@@ -579,6 +595,22 @@ export function cilium_RoutingModeToNumber(object: Cilium_RoutingMode): number {
   }
 }
 
+/** Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO). */
+export interface NativeNetworking {
+}
+
+/** Managed Calico CNI. */
+export interface Calico {
+}
+
+/** Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on. */
+export interface ManageNetworkRoutes {
+}
+
+/** Bring-your-own CNI - service does not manage VPC routes. */
+export interface UnmanagedNetworking {
+}
+
 /** WorkloadIdentityFederation contains configuration for workload identity federation. */
 export interface WorkloadIdentityFederation {
   /** Identifies whether Workload Identity Federation is enabled. */
@@ -610,6 +642,10 @@ function createBaseCluster(): Cluster {
     kmsProvider: undefined,
     logGroupId: "",
     cilium: undefined,
+    nativeNetworking: undefined,
+    calico: undefined,
+    manageNetworkRoutes: undefined,
+    unmanagedNetworking: undefined,
     scheduledMaintenance: undefined,
     workloadIdentityFederation: undefined,
   };
@@ -673,6 +709,18 @@ export const Cluster: MessageFns<Cluster> = {
     }
     if (message.cilium !== undefined) {
       Cilium.encode(message.cilium, writer.uint32(154).fork()).join();
+    }
+    if (message.nativeNetworking !== undefined) {
+      NativeNetworking.encode(message.nativeNetworking, writer.uint32(186).fork()).join();
+    }
+    if (message.calico !== undefined) {
+      Calico.encode(message.calico, writer.uint32(194).fork()).join();
+    }
+    if (message.manageNetworkRoutes !== undefined) {
+      ManageNetworkRoutes.encode(message.manageNetworkRoutes, writer.uint32(202).fork()).join();
+    }
+    if (message.unmanagedNetworking !== undefined) {
+      UnmanagedNetworking.encode(message.unmanagedNetworking, writer.uint32(210).fork()).join();
     }
     if (message.scheduledMaintenance !== undefined) {
       ScheduledMaintenance.encode(message.scheduledMaintenance, writer.uint32(162).fork()).join();
@@ -851,6 +899,38 @@ export const Cluster: MessageFns<Cluster> = {
             message.cilium = Cilium.decode(reader, reader.uint32());
             continue;
           }
+          case 23: {
+            if (tag !== 186) {
+              break;
+            }
+
+            message.nativeNetworking = NativeNetworking.decode(reader, reader.uint32());
+            continue;
+          }
+          case 24: {
+            if (tag !== 194) {
+              break;
+            }
+
+            message.calico = Calico.decode(reader, reader.uint32());
+            continue;
+          }
+          case 25: {
+            if (tag !== 202) {
+              break;
+            }
+
+            message.manageNetworkRoutes = ManageNetworkRoutes.decode(reader, reader.uint32());
+            continue;
+          }
+          case 26: {
+            if (tag !== 210) {
+              break;
+            }
+
+            message.unmanagedNetworking = UnmanagedNetworking.decode(reader, reader.uint32());
+            continue;
+          }
           case 20: {
             if (tag !== 162) {
               break;
@@ -920,6 +1000,18 @@ export const Cluster: MessageFns<Cluster> = {
     message.logGroupId = object.logGroupId ?? "";
     message.cilium = (object.cilium !== undefined && object.cilium !== null)
       ? Cilium.fromPartial(object.cilium)
+      : undefined;
+    message.nativeNetworking = (object.nativeNetworking !== undefined && object.nativeNetworking !== null)
+      ? NativeNetworking.fromPartial(object.nativeNetworking)
+      : undefined;
+    message.calico = (object.calico !== undefined && object.calico !== null)
+      ? Calico.fromPartial(object.calico)
+      : undefined;
+    message.manageNetworkRoutes = (object.manageNetworkRoutes !== undefined && object.manageNetworkRoutes !== null)
+      ? ManageNetworkRoutes.fromPartial(object.manageNetworkRoutes)
+      : undefined;
+    message.unmanagedNetworking = (object.unmanagedNetworking !== undefined && object.unmanagedNetworking !== null)
+      ? UnmanagedNetworking.fromPartial(object.unmanagedNetworking)
       : undefined;
     message.scheduledMaintenance = (object.scheduledMaintenance !== undefined && object.scheduledMaintenance !== null)
       ? ScheduledMaintenance.fromPartial(object.scheduledMaintenance)
@@ -2386,6 +2478,178 @@ export const Cilium: MessageFns<Cilium> = {
   },
 };
 
+function createBaseNativeNetworking(): NativeNetworking {
+  return {};
+}
+
+export const NativeNetworking: MessageFns<NativeNetworking> = {
+  encode(_: NativeNetworking, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): NativeNetworking {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNativeNetworking();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<NativeNetworking>, I>>(base?: I): NativeNetworking {
+    return NativeNetworking.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<NativeNetworking>, I>>(_: I): NativeNetworking {
+    const message = createBaseNativeNetworking();
+    return message;
+  },
+};
+
+function createBaseCalico(): Calico {
+  return {};
+}
+
+export const Calico: MessageFns<Calico> = {
+  encode(_: Calico, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Calico {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCalico();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<Calico>, I>>(base?: I): Calico {
+    return Calico.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Calico>, I>>(_: I): Calico {
+    const message = createBaseCalico();
+    return message;
+  },
+};
+
+function createBaseManageNetworkRoutes(): ManageNetworkRoutes {
+  return {};
+}
+
+export const ManageNetworkRoutes: MessageFns<ManageNetworkRoutes> = {
+  encode(_: ManageNetworkRoutes, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ManageNetworkRoutes {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseManageNetworkRoutes();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<ManageNetworkRoutes>, I>>(base?: I): ManageNetworkRoutes {
+    return ManageNetworkRoutes.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ManageNetworkRoutes>, I>>(_: I): ManageNetworkRoutes {
+    const message = createBaseManageNetworkRoutes();
+    return message;
+  },
+};
+
+function createBaseUnmanagedNetworking(): UnmanagedNetworking {
+  return {};
+}
+
+export const UnmanagedNetworking: MessageFns<UnmanagedNetworking> = {
+  encode(_: UnmanagedNetworking, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UnmanagedNetworking {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUnmanagedNetworking();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<UnmanagedNetworking>, I>>(base?: I): UnmanagedNetworking {
+    return UnmanagedNetworking.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UnmanagedNetworking>, I>>(_: I): UnmanagedNetworking {
+    const message = createBaseUnmanagedNetworking();
+    return message;
+  },
+};
+
 function createBaseWorkloadIdentityFederation(): WorkloadIdentityFederation {
   return { enabled: false, issuer: "", jwksUri: "" };
 }
@@ -2520,6 +2784,10 @@ export declare namespace Cluster {
     kmsProvider?: KMSProvider.Input;
     logGroupId?: string;
     cilium?: Cilium.Input;
+    nativeNetworking?: NativeNetworking.Input;
+    calico?: Calico.Input;
+    manageNetworkRoutes?: ManageNetworkRoutes.Input;
+    unmanagedNetworking?: UnmanagedNetworking.Input;
     scheduledMaintenance?: ScheduledMaintenance.Input;
     workloadIdentityFederation?: WorkloadIdentityFederation.Input;
   };
@@ -2654,6 +2922,26 @@ export declare namespace KMSProvider {
 export declare namespace Cilium {
   type Input = {
     routingMode?: Cilium_RoutingMode;
+  };
+}
+
+export declare namespace NativeNetworking {
+  type Input = {
+  };
+}
+
+export declare namespace Calico {
+  type Input = {
+  };
+}
+
+export declare namespace ManageNetworkRoutes {
+  type Input = {
+  };
+}
+
+export declare namespace UnmanagedNetworking {
+  type Input = {
   };
 }
 

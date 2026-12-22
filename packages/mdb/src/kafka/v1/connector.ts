@@ -312,7 +312,11 @@ export interface MetastoreConnectionSpec {
  */
 export interface IcebergS3ConnectionSpec {
   /** Configuration for connection to S3 storage. */
-  externalS3?: ExternalIcebergS3StorageSpec | undefined;
+  externalS3?:
+    | ExternalIcebergS3StorageSpec
+    | undefined;
+  /** Configuration for connection to YC Object Storage. */
+  yandexObjectStorage?: YandexObjectStorageIcebergStorageSpec | undefined;
 }
 
 export interface ExternalIcebergS3StorageSpec {
@@ -324,6 +328,11 @@ export interface ExternalIcebergS3StorageSpec {
   endpoint: string;
   /** AWS region. Default is 'us-east-1'. */
   region: string;
+}
+
+export interface YandexObjectStorageIcebergStorageSpec {
+  bucket: string;
+  serviceAccountId: string;
 }
 
 export interface IcebergTablesConfigSpec {
@@ -835,7 +844,11 @@ export interface MetastoreConnection {
  */
 export interface IcebergS3Connection {
   /** Configuration for connection to S3 storage. */
-  externalS3?: ExternalIcebergS3Storage | undefined;
+  externalS3?:
+    | ExternalIcebergS3Storage
+    | undefined;
+  /** Configuration for connection to Yandex Object Storage. */
+  yandexObjectStorage?: YandexObjectStorageIcebergStorage | undefined;
 }
 
 export interface ExternalIcebergS3Storage {
@@ -845,6 +858,13 @@ export interface ExternalIcebergS3Storage {
   endpoint: string;
   /** AWS region. Default is 'us-east-1'. */
   region: string;
+}
+
+export interface YandexObjectStorageIcebergStorage {
+  /** Name of the Object Storage bucket. */
+  bucket: string;
+  /** ID of the service account used for access to Object Storage. */
+  serviceAccountId: string;
 }
 
 export interface IcebergTablesConfig {
@@ -2844,13 +2864,16 @@ export const MetastoreConnectionSpec: MessageFns<MetastoreConnectionSpec> = {
 };
 
 function createBaseIcebergS3ConnectionSpec(): IcebergS3ConnectionSpec {
-  return { externalS3: undefined };
+  return { externalS3: undefined, yandexObjectStorage: undefined };
 }
 
 export const IcebergS3ConnectionSpec: MessageFns<IcebergS3ConnectionSpec> = {
   encode(message: IcebergS3ConnectionSpec, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.externalS3 !== undefined) {
       ExternalIcebergS3StorageSpec.encode(message.externalS3, writer.uint32(10).fork()).join();
+    }
+    if (message.yandexObjectStorage !== undefined) {
+      YandexObjectStorageIcebergStorageSpec.encode(message.yandexObjectStorage, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2876,6 +2899,14 @@ export const IcebergS3ConnectionSpec: MessageFns<IcebergS3ConnectionSpec> = {
             message.externalS3 = ExternalIcebergS3StorageSpec.decode(reader, reader.uint32());
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.yandexObjectStorage = YandexObjectStorageIcebergStorageSpec.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -2895,6 +2926,9 @@ export const IcebergS3ConnectionSpec: MessageFns<IcebergS3ConnectionSpec> = {
     const message = createBaseIcebergS3ConnectionSpec();
     message.externalS3 = (object.externalS3 !== undefined && object.externalS3 !== null)
       ? ExternalIcebergS3StorageSpec.fromPartial(object.externalS3)
+      : undefined;
+    message.yandexObjectStorage = (object.yandexObjectStorage !== undefined && object.yandexObjectStorage !== null)
+      ? YandexObjectStorageIcebergStorageSpec.fromPartial(object.yandexObjectStorage)
       : undefined;
     return message;
   },
@@ -2987,6 +3021,77 @@ export const ExternalIcebergS3StorageSpec: MessageFns<ExternalIcebergS3StorageSp
     message.secretAccessKey = object.secretAccessKey ?? "";
     message.endpoint = object.endpoint ?? "";
     message.region = object.region ?? "";
+    return message;
+  },
+};
+
+function createBaseYandexObjectStorageIcebergStorageSpec(): YandexObjectStorageIcebergStorageSpec {
+  return { bucket: "", serviceAccountId: "" };
+}
+
+export const YandexObjectStorageIcebergStorageSpec: MessageFns<YandexObjectStorageIcebergStorageSpec> = {
+  encode(message: YandexObjectStorageIcebergStorageSpec, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.bucket !== "") {
+      writer.uint32(10).string(message.bucket);
+    }
+    if (message.serviceAccountId !== "") {
+      writer.uint32(18).string(message.serviceAccountId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): YandexObjectStorageIcebergStorageSpec {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseYandexObjectStorageIcebergStorageSpec();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.bucket = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.serviceAccountId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<YandexObjectStorageIcebergStorageSpec>, I>>(
+    base?: I,
+  ): YandexObjectStorageIcebergStorageSpec {
+    return YandexObjectStorageIcebergStorageSpec.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<YandexObjectStorageIcebergStorageSpec>, I>>(
+    object: I,
+  ): YandexObjectStorageIcebergStorageSpec {
+    const message = createBaseYandexObjectStorageIcebergStorageSpec();
+    message.bucket = object.bucket ?? "";
+    message.serviceAccountId = object.serviceAccountId ?? "";
     return message;
   },
 };
@@ -4527,13 +4632,16 @@ export const MetastoreConnection: MessageFns<MetastoreConnection> = {
 };
 
 function createBaseIcebergS3Connection(): IcebergS3Connection {
-  return { externalS3: undefined };
+  return { externalS3: undefined, yandexObjectStorage: undefined };
 }
 
 export const IcebergS3Connection: MessageFns<IcebergS3Connection> = {
   encode(message: IcebergS3Connection, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.externalS3 !== undefined) {
       ExternalIcebergS3Storage.encode(message.externalS3, writer.uint32(10).fork()).join();
+    }
+    if (message.yandexObjectStorage !== undefined) {
+      YandexObjectStorageIcebergStorage.encode(message.yandexObjectStorage, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4559,6 +4667,14 @@ export const IcebergS3Connection: MessageFns<IcebergS3Connection> = {
             message.externalS3 = ExternalIcebergS3Storage.decode(reader, reader.uint32());
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.yandexObjectStorage = YandexObjectStorageIcebergStorage.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -4578,6 +4694,9 @@ export const IcebergS3Connection: MessageFns<IcebergS3Connection> = {
     const message = createBaseIcebergS3Connection();
     message.externalS3 = (object.externalS3 !== undefined && object.externalS3 !== null)
       ? ExternalIcebergS3Storage.fromPartial(object.externalS3)
+      : undefined;
+    message.yandexObjectStorage = (object.yandexObjectStorage !== undefined && object.yandexObjectStorage !== null)
+      ? YandexObjectStorageIcebergStorage.fromPartial(object.yandexObjectStorage)
       : undefined;
     return message;
   },
@@ -4658,6 +4777,77 @@ export const ExternalIcebergS3Storage: MessageFns<ExternalIcebergS3Storage> = {
     message.accessKeyId = object.accessKeyId ?? "";
     message.endpoint = object.endpoint ?? "";
     message.region = object.region ?? "";
+    return message;
+  },
+};
+
+function createBaseYandexObjectStorageIcebergStorage(): YandexObjectStorageIcebergStorage {
+  return { bucket: "", serviceAccountId: "" };
+}
+
+export const YandexObjectStorageIcebergStorage: MessageFns<YandexObjectStorageIcebergStorage> = {
+  encode(message: YandexObjectStorageIcebergStorage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.bucket !== "") {
+      writer.uint32(10).string(message.bucket);
+    }
+    if (message.serviceAccountId !== "") {
+      writer.uint32(18).string(message.serviceAccountId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): YandexObjectStorageIcebergStorage {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseYandexObjectStorageIcebergStorage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.bucket = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.serviceAccountId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<YandexObjectStorageIcebergStorage>, I>>(
+    base?: I,
+  ): YandexObjectStorageIcebergStorage {
+    return YandexObjectStorageIcebergStorage.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<YandexObjectStorageIcebergStorage>, I>>(
+    object: I,
+  ): YandexObjectStorageIcebergStorage {
+    const message = createBaseYandexObjectStorageIcebergStorage();
+    message.bucket = object.bucket ?? "";
+    message.serviceAccountId = object.serviceAccountId ?? "";
     return message;
   },
 };
@@ -5082,6 +5272,7 @@ export declare namespace MetastoreConnectionSpec {
 export declare namespace IcebergS3ConnectionSpec {
   type Input = {
     externalS3?: ExternalIcebergS3StorageSpec.Input;
+    yandexObjectStorage?: YandexObjectStorageIcebergStorageSpec.Input;
   };
 }
 
@@ -5091,6 +5282,13 @@ export declare namespace ExternalIcebergS3StorageSpec {
     secretAccessKey?: string;
     endpoint?: string;
     region?: string;
+  };
+}
+
+export declare namespace YandexObjectStorageIcebergStorageSpec {
+  type Input = {
+    bucket: string;
+    serviceAccountId?: string;
   };
 }
 
@@ -5231,6 +5429,7 @@ export declare namespace MetastoreConnection {
 export declare namespace IcebergS3Connection {
   type Input = {
     externalS3?: ExternalIcebergS3Storage.Input;
+    yandexObjectStorage?: YandexObjectStorageIcebergStorage.Input;
   };
 }
 
@@ -5239,6 +5438,13 @@ export declare namespace ExternalIcebergS3Storage {
     accessKeyId?: string;
     endpoint?: string;
     region?: string;
+  };
+}
+
+export declare namespace YandexObjectStorageIcebergStorage {
+  type Input = {
+    bucket?: string;
+    serviceAccountId?: string;
   };
 }
 

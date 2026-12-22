@@ -104,6 +104,8 @@ export interface CreateApplicationRequest {
   description: string;
   /** Resource labels as `` key:value `` pairs. */
   labels: { [key: string]: string };
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface CreateApplicationRequest_LabelsEntry {
@@ -123,7 +125,7 @@ export interface UpdateApplicationRequest {
   applicationId: string;
   /**
    * Field mask that specifies which fields of the application are going to be updated.
-   * The public API supports name, description and labels.
+   * Supported fields are name, description, labels and display_name.
    */
   updateMask:
     | string[]
@@ -134,6 +136,8 @@ export interface UpdateApplicationRequest {
   description: string;
   /** New resource labels as `` key:value `` pairs. */
   labels: { [key: string]: string };
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface UpdateApplicationRequest_LabelsEntry {
@@ -473,7 +477,7 @@ export const ListApplicationsResponse: MessageFns<ListApplicationsResponse> = {
 };
 
 function createBaseCreateApplicationRequest(): CreateApplicationRequest {
-  return { organizationId: "", name: "", description: "", labels: {} };
+  return { organizationId: "", name: "", description: "", labels: {}, displayName: "" };
 }
 
 export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
@@ -490,6 +494,9 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
     globalThis.Object.entries(message.labels).forEach(([key, value]: [string, string]) => {
       CreateApplicationRequest_LabelsEntry.encode({ key: key as any, value }, writer.uint32(34).fork()).join();
     });
+    if (message.displayName !== "") {
+      writer.uint32(42).string(message.displayName);
+    }
     return writer;
   },
 
@@ -541,6 +548,14 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
             }
             continue;
           }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -570,6 +585,7 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
       },
       {},
     );
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -701,7 +717,7 @@ export const CreateApplicationMetadata: MessageFns<CreateApplicationMetadata> = 
 };
 
 function createBaseUpdateApplicationRequest(): UpdateApplicationRequest {
-  return { applicationId: "", updateMask: undefined, name: "", description: "", labels: {} };
+  return { applicationId: "", updateMask: undefined, name: "", description: "", labels: {}, displayName: "" };
 }
 
 export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
@@ -721,6 +737,9 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
     globalThis.Object.entries(message.labels).forEach(([key, value]: [string, string]) => {
       UpdateApplicationRequest_LabelsEntry.encode({ key: key as any, value }, writer.uint32(42).fork()).join();
     });
+    if (message.displayName !== "") {
+      writer.uint32(50).string(message.displayName);
+    }
     return writer;
   },
 
@@ -780,6 +799,14 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
             }
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -810,6 +837,7 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
       },
       {},
     );
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -3746,6 +3774,7 @@ export declare namespace CreateApplicationRequest {
     name: string;
     description?: string;
     labels?: { [key: string]: string };
+    displayName?: string;
   };
 }
 
@@ -3762,6 +3791,7 @@ export declare namespace UpdateApplicationRequest {
     name?: string;
     description?: string;
     labels?: { [key: string]: string };
+    displayName?: string;
   };
 }
 

@@ -64,18 +64,38 @@ export const PublicConnection_CloudServiceType = {
   CLOUD_SERVICE_TYPE_UNSPECIFIED: "CLOUD_SERVICE_TYPE_UNSPECIFIED",
   /** @deprecated */
   CLOUD_SERVICE_YANDEX: "CLOUD_SERVICE_YANDEX",
+  /** CLOUD_SERVICE_ALL_PUBLIC - Public Yandex Cloud IP ranges. */
   CLOUD_SERVICE_ALL_PUBLIC: "CLOUD_SERVICE_ALL_PUBLIC",
+  /** CLOUD_SERVICE_S3 - Yandex Object Storage endpoints. */
   CLOUD_SERVICE_S3: "CLOUD_SERVICE_S3",
+  /** CLOUD_SERVICE_ML - Yandex Cloud machine learning API endpoints. */
   CLOUD_SERVICE_ML: "CLOUD_SERVICE_ML",
+  /** CLOUD_SERVICE_APIGW - The Yandex Cloud API gateway. */
   CLOUD_SERVICE_APIGW: "CLOUD_SERVICE_APIGW",
+  /** CLOUD_SERVICE_CONTAINER_REGISTRY - Yandex Container Registry endpoints. */
   CLOUD_SERVICE_CONTAINER_REGISTRY: "CLOUD_SERVICE_CONTAINER_REGISTRY",
+  /** CLOUD_SERVICE_CONSOLE - The Yandex Cloud management console. */
   CLOUD_SERVICE_CONSOLE: "CLOUD_SERVICE_CONSOLE",
+  /** CLOUD_SERVICE_MONITORING - Yandex Monitoring endpoints. */
   CLOUD_SERVICE_MONITORING: "CLOUD_SERVICE_MONITORING",
+  /** CLOUD_SERVICE_YANDEX_GPT - The YandexGPT text generation API. */
   CLOUD_SERVICE_YANDEX_GPT: "CLOUD_SERVICE_YANDEX_GPT",
+  /** CLOUD_SERVICES_ALL_API_ENDPOINT - All service API endpoints available over the public connection. */
   CLOUD_SERVICES_ALL_API_ENDPOINT: "CLOUD_SERVICES_ALL_API_ENDPOINT",
+  /** CLOUD_SERVICE_YMQ - Yandex Message Queue endpoints. */
   CLOUD_SERVICE_YMQ: "CLOUD_SERVICE_YMQ",
+  /** CLOUD_SERVICE_SPEECH_SENSE - Yandex SpeechSense endpoints. */
   CLOUD_SERVICE_SPEECH_SENSE: "CLOUD_SERVICE_SPEECH_SENSE",
+  /** CLOUD_SERVICE_AI_ASSISTANT - The AI Studio assistant API. */
   CLOUD_SERVICE_AI_ASSISTANT: "CLOUD_SERVICE_AI_ASSISTANT",
+  /** CLOUD_SERVICE_BAREMETAL - Public Yandex BareMetal networks. */
+  CLOUD_SERVICE_BAREMETAL: "CLOUD_SERVICE_BAREMETAL",
+  /** CLOUD_SERVICE_CDN - Yandex Cloud CDN networks. */
+  CLOUD_SERVICE_CDN: "CLOUD_SERVICE_CDN",
+  /** CLOUD_SERVICE_SWS - Yandex Smart Web Security networks. */
+  CLOUD_SERVICE_SWS: "CLOUD_SERVICE_SWS",
+  /** CLOUD_SERVICE_CLOUD_GAMING - Cloud Gaming networks. */
+  CLOUD_SERVICE_CLOUD_GAMING: "CLOUD_SERVICE_CLOUD_GAMING",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;
 
@@ -99,6 +119,10 @@ export namespace PublicConnection_CloudServiceType {
   export type CLOUD_SERVICE_YMQ = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_YMQ;
   export type CLOUD_SERVICE_SPEECH_SENSE = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_SPEECH_SENSE;
   export type CLOUD_SERVICE_AI_ASSISTANT = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_AI_ASSISTANT;
+  export type CLOUD_SERVICE_BAREMETAL = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_BAREMETAL;
+  export type CLOUD_SERVICE_CDN = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_CDN;
+  export type CLOUD_SERVICE_SWS = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_SWS;
+  export type CLOUD_SERVICE_CLOUD_GAMING = typeof PublicConnection_CloudServiceType.CLOUD_SERVICE_CLOUD_GAMING;
   export type UNRECOGNIZED = typeof PublicConnection_CloudServiceType.UNRECOGNIZED;
 }
 
@@ -146,6 +170,18 @@ export function publicConnection_CloudServiceTypeFromJSON(object: any): PublicCo
     case 13:
     case "CLOUD_SERVICE_AI_ASSISTANT":
       return PublicConnection_CloudServiceType.CLOUD_SERVICE_AI_ASSISTANT;
+    case 14:
+    case "CLOUD_SERVICE_BAREMETAL":
+      return PublicConnection_CloudServiceType.CLOUD_SERVICE_BAREMETAL;
+    case 15:
+    case "CLOUD_SERVICE_CDN":
+      return PublicConnection_CloudServiceType.CLOUD_SERVICE_CDN;
+    case 16:
+    case "CLOUD_SERVICE_SWS":
+      return PublicConnection_CloudServiceType.CLOUD_SERVICE_SWS;
+    case 17:
+    case "CLOUD_SERVICE_CLOUD_GAMING":
+      return PublicConnection_CloudServiceType.CLOUD_SERVICE_CLOUD_GAMING;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -183,6 +219,14 @@ export function publicConnection_CloudServiceTypeToNumber(object: PublicConnecti
       return 12;
     case PublicConnection_CloudServiceType.CLOUD_SERVICE_AI_ASSISTANT:
       return 13;
+    case PublicConnection_CloudServiceType.CLOUD_SERVICE_BAREMETAL:
+      return 14;
+    case PublicConnection_CloudServiceType.CLOUD_SERVICE_CDN:
+      return 15;
+    case PublicConnection_CloudServiceType.CLOUD_SERVICE_SWS:
+      return 16;
+    case PublicConnection_CloudServiceType.CLOUD_SERVICE_CLOUD_GAMING:
+      return 17;
     case PublicConnection_CloudServiceType.UNRECOGNIZED:
     default:
       return -1;
@@ -191,9 +235,13 @@ export function publicConnection_CloudServiceTypeToNumber(object: PublicConnecti
 
 export const PublicConnection_Status = {
   STATUS_UNSPECIFIED: "STATUS_UNSPECIFIED",
+  /** CREATING - The public connection is being created. */
   CREATING: "CREATING",
+  /** UPDATING - The public connection is being updated. */
   UPDATING: "UPDATING",
+  /** DELETING - The public connection is being deleted. */
   DELETING: "DELETING",
+  /** ACTIVE - The public connection is active. */
   ACTIVE: "ACTIVE",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;

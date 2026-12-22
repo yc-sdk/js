@@ -143,6 +143,7 @@ export interface CreateClusterRequest {
   /** Deletion Protection inhibits deletion of the cluster */
   deletionProtection: boolean;
   /**
+   * Deprecated. Use maintenance_windows instead.
    * Maintenance window settings for the cluster.
    *
    * @deprecated
@@ -198,6 +199,7 @@ export interface UpdateClusterRequest {
   /** New name for the cluster. */
   name: string;
   /**
+   * Deprecated. Use maintenance_windows instead.
    * New maintenance window settings for the cluster.
    *
    * @deprecated
@@ -331,6 +333,7 @@ export interface RestoreClusterRequest {
   /** Deletion Protection inhibits deletion of the cluster */
   deletionProtection: boolean;
   /**
+   * Deprecated. Use maintenance_windows instead.
    * Maintenance window settings for the cluster.
    *
    * @deprecated
@@ -15876,7 +15879,7 @@ export declare namespace BackupClusterMetadata {
 
 export declare namespace RestoreClusterRequest {
   type Input = {
-    backupId: string;
+    backupId?: string;
     name: string;
     description?: string;
     labels?: { [key: string]: string };

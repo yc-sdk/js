@@ -37,7 +37,11 @@ export interface Application {
     | Date
     | undefined;
   /** Modification timestamp. */
-  updatedAt: Date | undefined;
+  updatedAt:
+    | Date
+    | undefined;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 /** Represents the status of a RADIUS application. */
@@ -123,6 +127,7 @@ function createBaseApplication(): Application {
     labels: {},
     createdAt: undefined,
     updatedAt: undefined,
+    displayName: "",
   };
 }
 
@@ -151,6 +156,9 @@ export const Application: MessageFns<Application> = {
     }
     if (message.updatedAt !== undefined) {
       Timestamp.encode(toTimestamp(message.updatedAt), writer.uint32(66).fork()).join();
+    }
+    if (message.displayName !== "") {
+      writer.uint32(74).string(message.displayName);
     }
     return writer;
   },
@@ -235,6 +243,14 @@ export const Application: MessageFns<Application> = {
             message.updatedAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
             continue;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -268,6 +284,7 @@ export const Application: MessageFns<Application> = {
     );
     message.createdAt = object.createdAt ?? undefined;
     message.updatedAt = object.updatedAt ?? undefined;
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -383,5 +400,6 @@ export declare namespace Application {
     labels?: { [key: string]: string };
     createdAt?: Date;
     updatedAt?: Date;
+    displayName?: string;
   };
 }

@@ -294,6 +294,10 @@ export interface Trail_Destination {
   eventrouter?:
     | Trail_EventRouter
     | undefined;
+  /** Configuration for event delivery to ServerlessTrigger */
+  serverlessTrigger?:
+    | Trail_ServerlessTrigger
+    | undefined;
   /** Configuration for event delivery to Monium */
   monium?: Trail_Monium | undefined;
 }
@@ -331,6 +335,11 @@ export interface Trail_DataStream {
 export interface Trail_EventRouter {
   /** ID of the EventRouter Connector */
   eventrouterConnectorId: string;
+}
+
+export interface Trail_ServerlessTrigger {
+  /** ID of the ServerlessTrigger */
+  serverlessTriggerId: string;
 }
 
 /** Monium destination has no user-configurable parameters. */
@@ -805,6 +814,7 @@ function createBaseTrail_Destination(): Trail_Destination {
     cloudLogging: undefined,
     dataStream: undefined,
     eventrouter: undefined,
+    serverlessTrigger: undefined,
     monium: undefined,
   };
 }
@@ -822,6 +832,9 @@ export const Trail_Destination: MessageFns<Trail_Destination> = {
     }
     if (message.eventrouter !== undefined) {
       Trail_EventRouter.encode(message.eventrouter, writer.uint32(50).fork()).join();
+    }
+    if (message.serverlessTrigger !== undefined) {
+      Trail_ServerlessTrigger.encode(message.serverlessTrigger, writer.uint32(58).fork()).join();
     }
     if (message.monium !== undefined) {
       Trail_Monium.encode(message.monium, writer.uint32(66).fork()).join();
@@ -874,6 +887,14 @@ export const Trail_Destination: MessageFns<Trail_Destination> = {
             message.eventrouter = Trail_EventRouter.decode(reader, reader.uint32());
             continue;
           }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.serverlessTrigger = Trail_ServerlessTrigger.decode(reader, reader.uint32());
+            continue;
+          }
           case 8: {
             if (tag !== 66) {
               break;
@@ -910,6 +931,9 @@ export const Trail_Destination: MessageFns<Trail_Destination> = {
       : undefined;
     message.eventrouter = (object.eventrouter !== undefined && object.eventrouter !== null)
       ? Trail_EventRouter.fromPartial(object.eventrouter)
+      : undefined;
+    message.serverlessTrigger = (object.serverlessTrigger !== undefined && object.serverlessTrigger !== null)
+      ? Trail_ServerlessTrigger.fromPartial(object.serverlessTrigger)
       : undefined;
     message.monium = (object.monium !== undefined && object.monium !== null)
       ? Trail_Monium.fromPartial(object.monium)
@@ -1184,6 +1208,61 @@ export const Trail_EventRouter: MessageFns<Trail_EventRouter> = {
   fromPartial<I extends Exact<DeepPartial<Trail_EventRouter>, I>>(object: I): Trail_EventRouter {
     const message = createBaseTrail_EventRouter();
     message.eventrouterConnectorId = object.eventrouterConnectorId ?? "";
+    return message;
+  },
+};
+
+function createBaseTrail_ServerlessTrigger(): Trail_ServerlessTrigger {
+  return { serverlessTriggerId: "" };
+}
+
+export const Trail_ServerlessTrigger: MessageFns<Trail_ServerlessTrigger> = {
+  encode(message: Trail_ServerlessTrigger, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.serverlessTriggerId !== "") {
+      writer.uint32(10).string(message.serverlessTriggerId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Trail_ServerlessTrigger {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTrail_ServerlessTrigger();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.serverlessTriggerId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<Trail_ServerlessTrigger>, I>>(base?: I): Trail_ServerlessTrigger {
+    return Trail_ServerlessTrigger.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Trail_ServerlessTrigger>, I>>(object: I): Trail_ServerlessTrigger {
+    const message = createBaseTrail_ServerlessTrigger();
+    message.serverlessTriggerId = object.serverlessTriggerId ?? "";
     return message;
   },
 };
@@ -2495,6 +2574,7 @@ export declare namespace Trail_Destination {
     cloudLogging?: Trail_CloudLogging.Input;
     dataStream?: Trail_DataStream.Input;
     eventrouter?: Trail_EventRouter.Input;
+    serverlessTrigger?: Trail_ServerlessTrigger.Input;
     monium?: Trail_Monium.Input;
   };
 }
@@ -2524,6 +2604,12 @@ export declare namespace Trail_DataStream {
 export declare namespace Trail_EventRouter {
   type Input = {
     eventrouterConnectorId?: string;
+  };
+}
+
+export declare namespace Trail_ServerlessTrigger {
+  type Input = {
+    serverlessTriggerId: string;
   };
 }
 

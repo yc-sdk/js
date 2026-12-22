@@ -342,6 +342,8 @@ export interface NetworkInterface {
   networkInterfaceId: string;
   /** MAC address that is assigned to the network interface. */
   macAddress: string;
+  /** MAC addresses of the physical ports in the link aggregation group (LAG). */
+  lagMacAddresses: string[];
   /** Private interface. */
   privateInterface?:
     | PrivateNetworkInterface
@@ -918,6 +920,7 @@ function createBaseNetworkInterface(): NetworkInterface {
   return {
     networkInterfaceId: "",
     macAddress: "",
+    lagMacAddresses: [],
     privateInterface: undefined,
     publicInterface: undefined,
     configurationNetworkInterfaceId: "",
@@ -931,6 +934,9 @@ export const NetworkInterface: MessageFns<NetworkInterface> = {
     }
     if (message.macAddress !== "") {
       writer.uint32(18).string(message.macAddress);
+    }
+    for (const v of message.lagMacAddresses) {
+      writer.uint32(26).string(v!);
     }
     if (message.privateInterface !== undefined) {
       PrivateNetworkInterface.encode(message.privateInterface, writer.uint32(42).fork()).join();
@@ -971,6 +977,14 @@ export const NetworkInterface: MessageFns<NetworkInterface> = {
             }
 
             message.macAddress = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.lagMacAddresses.push(reader.string());
             continue;
           }
           case 5: {
@@ -1016,6 +1030,7 @@ export const NetworkInterface: MessageFns<NetworkInterface> = {
     const message = createBaseNetworkInterface();
     message.networkInterfaceId = object.networkInterfaceId ?? "";
     message.macAddress = object.macAddress ?? "";
+    message.lagMacAddresses = object.lagMacAddresses?.map((e) => e) || [];
     message.privateInterface = (object.privateInterface !== undefined && object.privateInterface !== null)
       ? PrivateNetworkInterface.fromPartial(object.privateInterface)
       : undefined;
@@ -1731,6 +1746,7 @@ export declare namespace NetworkInterface {
   type Input = {
     networkInterfaceId?: string;
     macAddress?: string;
+    lagMacAddresses?: string[];
     privateInterface?: PrivateNetworkInterface.Input;
     publicInterface?: PublicNetworkInterface.Input;
     configurationNetworkInterfaceId?: string;

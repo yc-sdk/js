@@ -1094,6 +1094,8 @@ export interface PrimaryAddressSpec {
     | undefined;
   /** Internal DNS configuration */
   dnsRecordSpecs: DnsRecordSpec[];
+  /** IP prefixes to delegate to the instance through this address. */
+  delegatedPrefixSpecs: IpamCidrSpec[];
 }
 
 export interface OneToOneNatSpec {
@@ -1120,6 +1122,31 @@ export interface DnsRecordSpec {
   ttl: bigint;
   /** When set to true, also create PTR DNS record (optional) */
   ptr: boolean;
+}
+
+/** An existing IPAM CIDR or a request to allocate a prefix from an IPAM CIDR. */
+export interface IpamCidrSpec {
+  /**
+   * ID of an existing IPAM CIDR to delegate.
+   * The length must be less than or equal to 50.
+   */
+  ipamCidrId?:
+    | string
+    | undefined;
+  /** Allocate and delegate a prefix of the specified length from an IPAM CIDR. */
+  prefixLenSpec?: IpamCidrSpec_PrefixLenSpec | undefined;
+}
+
+/** Configuration for allocating a prefix from an IPAM CIDR. */
+export interface IpamCidrSpec_PrefixLenSpec {
+  /**
+   * ID of the IPAM CIDR to allocate the prefix from.
+   * The length must be less than or equal to 50.
+   * This field is required.
+   */
+  sourceIpamCidrId: string;
+  /** Length of the prefix to allocate, in bits. The value must be between 0 and 128. */
+  prefixLength: bigint;
 }
 
 export interface MoveInstanceRequest {
@@ -5898,7 +5925,7 @@ export const NetworkInterfaceSpec: MessageFns<NetworkInterfaceSpec> = {
 };
 
 function createBasePrimaryAddressSpec(): PrimaryAddressSpec {
-  return { address: "", oneToOneNatSpec: undefined, dnsRecordSpecs: [] };
+  return { address: "", oneToOneNatSpec: undefined, dnsRecordSpecs: [], delegatedPrefixSpecs: [] };
 }
 
 export const PrimaryAddressSpec: MessageFns<PrimaryAddressSpec> = {
@@ -5911,6 +5938,9 @@ export const PrimaryAddressSpec: MessageFns<PrimaryAddressSpec> = {
     }
     for (const v of message.dnsRecordSpecs) {
       DnsRecordSpec.encode(v!, writer.uint32(26).fork()).join();
+    }
+    for (const v of message.delegatedPrefixSpecs) {
+      IpamCidrSpec.encode(v!, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -5952,6 +5982,14 @@ export const PrimaryAddressSpec: MessageFns<PrimaryAddressSpec> = {
             message.dnsRecordSpecs.push(DnsRecordSpec.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.delegatedPrefixSpecs.push(IpamCidrSpec.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -5974,6 +6012,7 @@ export const PrimaryAddressSpec: MessageFns<PrimaryAddressSpec> = {
       ? OneToOneNatSpec.fromPartial(object.oneToOneNatSpec)
       : undefined;
     message.dnsRecordSpecs = object.dnsRecordSpecs?.map((e) => DnsRecordSpec.fromPartial(e)) || [];
+    message.delegatedPrefixSpecs = object.delegatedPrefixSpecs?.map((e) => IpamCidrSpec.fromPartial(e)) || [];
     return message;
   },
 };
@@ -6147,6 +6186,147 @@ export const DnsRecordSpec: MessageFns<DnsRecordSpec> = {
     message.dnsZoneId = object.dnsZoneId ?? "";
     message.ttl = (object.ttl !== undefined && object.ttl !== null) ? BigInt(object.ttl) : 0n;
     message.ptr = object.ptr ?? false;
+    return message;
+  },
+};
+
+function createBaseIpamCidrSpec(): IpamCidrSpec {
+  return { ipamCidrId: undefined, prefixLenSpec: undefined };
+}
+
+export const IpamCidrSpec: MessageFns<IpamCidrSpec> = {
+  encode(message: IpamCidrSpec, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.ipamCidrId !== undefined) {
+      writer.uint32(10).string(message.ipamCidrId);
+    }
+    if (message.prefixLenSpec !== undefined) {
+      IpamCidrSpec_PrefixLenSpec.encode(message.prefixLenSpec, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IpamCidrSpec {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseIpamCidrSpec();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.ipamCidrId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.prefixLenSpec = IpamCidrSpec_PrefixLenSpec.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<IpamCidrSpec>, I>>(base?: I): IpamCidrSpec {
+    return IpamCidrSpec.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<IpamCidrSpec>, I>>(object: I): IpamCidrSpec {
+    const message = createBaseIpamCidrSpec();
+    message.ipamCidrId = object.ipamCidrId ?? undefined;
+    message.prefixLenSpec = (object.prefixLenSpec !== undefined && object.prefixLenSpec !== null)
+      ? IpamCidrSpec_PrefixLenSpec.fromPartial(object.prefixLenSpec)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseIpamCidrSpec_PrefixLenSpec(): IpamCidrSpec_PrefixLenSpec {
+  return { sourceIpamCidrId: "", prefixLength: 0n };
+}
+
+export const IpamCidrSpec_PrefixLenSpec: MessageFns<IpamCidrSpec_PrefixLenSpec> = {
+  encode(message: IpamCidrSpec_PrefixLenSpec, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.sourceIpamCidrId !== "") {
+      writer.uint32(10).string(message.sourceIpamCidrId);
+    }
+    if (message.prefixLength !== 0n) {
+      if (BigInt.asIntN(64, message.prefixLength) !== message.prefixLength) {
+        throw new globalThis.Error("value provided for field message.prefixLength of type int64 too large");
+      }
+      writer.uint32(16).int64(message.prefixLength);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IpamCidrSpec_PrefixLenSpec {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseIpamCidrSpec_PrefixLenSpec();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.sourceIpamCidrId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.prefixLength = reader.int64() as bigint;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<IpamCidrSpec_PrefixLenSpec>, I>>(base?: I): IpamCidrSpec_PrefixLenSpec {
+    return IpamCidrSpec_PrefixLenSpec.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<IpamCidrSpec_PrefixLenSpec>, I>>(object: I): IpamCidrSpec_PrefixLenSpec {
+    const message = createBaseIpamCidrSpec_PrefixLenSpec();
+    message.sourceIpamCidrId = object.sourceIpamCidrId ?? "";
+    message.prefixLength = (object.prefixLength !== undefined && object.prefixLength !== null)
+      ? BigInt(object.prefixLength)
+      : 0n;
     return message;
   },
 };
@@ -9784,6 +9964,7 @@ export declare namespace PrimaryAddressSpec {
     address?: string;
     oneToOneNatSpec?: OneToOneNatSpec.Input;
     dnsRecordSpecs?: DnsRecordSpec.Input[];
+    delegatedPrefixSpecs?: IpamCidrSpec.Input[];
   };
 }
 
@@ -9801,6 +9982,20 @@ export declare namespace DnsRecordSpec {
     dnsZoneId?: string;
     ttl?: bigint;
     ptr?: boolean;
+  };
+}
+
+export declare namespace IpamCidrSpec {
+  type Input = {
+    ipamCidrId?: string;
+    prefixLenSpec?: IpamCidrSpec_PrefixLenSpec.Input;
+  };
+}
+
+export declare namespace IpamCidrSpec_PrefixLenSpec {
+  type Input = {
+    sourceIpamCidrId?: string;
+    prefixLength?: bigint;
   };
 }
 

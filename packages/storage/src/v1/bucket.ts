@@ -1306,6 +1306,10 @@ export const InventoryConfiguration_OptionalField = {
   OBJECT_OWNER: "OBJECT_OWNER",
   /** INTELLIGENT_TIERING_ACCESS_TIER - The S3 Intelligent-Tiering access tier of the object. */
   INTELLIGENT_TIERING_ACCESS_TIER: "INTELLIGENT_TIERING_ACCESS_TIER",
+  /** OBJECT_LOCK_EVENT_HOLD_STATUS - The Object Lock event hold status. */
+  OBJECT_LOCK_EVENT_HOLD_STATUS: "OBJECT_LOCK_EVENT_HOLD_STATUS",
+  /** OBJECT_LOCK_EVENT_HOLD_DURATION - The Object Lock event hold duration, reported with its unit in days or years. */
+  OBJECT_LOCK_EVENT_HOLD_DURATION: "OBJECT_LOCK_EVENT_HOLD_DURATION",
   UNRECOGNIZED: "UNRECOGNIZED",
 } as const;
 
@@ -1328,6 +1332,9 @@ export namespace InventoryConfiguration_OptionalField {
   export type OBJECT_OWNER = typeof InventoryConfiguration_OptionalField.OBJECT_OWNER;
   export type INTELLIGENT_TIERING_ACCESS_TIER =
     typeof InventoryConfiguration_OptionalField.INTELLIGENT_TIERING_ACCESS_TIER;
+  export type OBJECT_LOCK_EVENT_HOLD_STATUS = typeof InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_STATUS;
+  export type OBJECT_LOCK_EVENT_HOLD_DURATION =
+    typeof InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_DURATION;
   export type UNRECOGNIZED = typeof InventoryConfiguration_OptionalField.UNRECOGNIZED;
 }
 
@@ -1375,6 +1382,12 @@ export function inventoryConfiguration_OptionalFieldFromJSON(object: any): Inven
     case 13:
     case "INTELLIGENT_TIERING_ACCESS_TIER":
       return InventoryConfiguration_OptionalField.INTELLIGENT_TIERING_ACCESS_TIER;
+    case 14:
+    case "OBJECT_LOCK_EVENT_HOLD_STATUS":
+      return InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_STATUS;
+    case 15:
+    case "OBJECT_LOCK_EVENT_HOLD_DURATION":
+      return InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_DURATION;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1412,6 +1425,10 @@ export function inventoryConfiguration_OptionalFieldToNumber(object: InventoryCo
       return 12;
     case InventoryConfiguration_OptionalField.INTELLIGENT_TIERING_ACCESS_TIER:
       return 13;
+    case InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_STATUS:
+      return 14;
+    case InventoryConfiguration_OptionalField.OBJECT_LOCK_EVENT_HOLD_DURATION:
+      return 15;
     case InventoryConfiguration_OptionalField.UNRECOGNIZED:
     default:
       return -1;

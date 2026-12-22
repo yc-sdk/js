@@ -527,6 +527,8 @@ export interface PrimaryAddress {
     | undefined;
   /** Internal DNS configuration */
   dnsRecords: DnsRecord[];
+  /** IP prefixes delegated to the instance through this address. */
+  delegatedPrefixes: IpamCidr[];
 }
 
 export interface OneToOneNat {
@@ -550,6 +552,14 @@ export interface DnsRecord {
   ttl: bigint;
   /** When true, indicates there is a corresponding auto-created PTR DNS record. */
   ptr: boolean;
+}
+
+/** An IPAM CIDR delegated to the instance. */
+export interface IpamCidr {
+  /** ID of the delegated IPAM CIDR. */
+  ipamCidrId: string;
+  /** Delegated IP prefix in CIDR notation. */
+  prefix: string;
 }
 
 export interface SchedulingPolicy {
@@ -1939,7 +1949,7 @@ export const NetworkInterface: MessageFns<NetworkInterface> = {
 };
 
 function createBasePrimaryAddress(): PrimaryAddress {
-  return { address: "", oneToOneNat: undefined, dnsRecords: [] };
+  return { address: "", oneToOneNat: undefined, dnsRecords: [], delegatedPrefixes: [] };
 }
 
 export const PrimaryAddress: MessageFns<PrimaryAddress> = {
@@ -1952,6 +1962,9 @@ export const PrimaryAddress: MessageFns<PrimaryAddress> = {
     }
     for (const v of message.dnsRecords) {
       DnsRecord.encode(v!, writer.uint32(26).fork()).join();
+    }
+    for (const v of message.delegatedPrefixes) {
+      IpamCidr.encode(v!, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -1993,6 +2006,14 @@ export const PrimaryAddress: MessageFns<PrimaryAddress> = {
             message.dnsRecords.push(DnsRecord.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.delegatedPrefixes.push(IpamCidr.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -2015,6 +2036,7 @@ export const PrimaryAddress: MessageFns<PrimaryAddress> = {
       ? OneToOneNat.fromPartial(object.oneToOneNat)
       : undefined;
     message.dnsRecords = object.dnsRecords?.map((e) => DnsRecord.fromPartial(e)) || [];
+    message.delegatedPrefixes = object.delegatedPrefixes?.map((e) => IpamCidr.fromPartial(e)) || [];
     return message;
   },
 };
@@ -2188,6 +2210,73 @@ export const DnsRecord: MessageFns<DnsRecord> = {
     message.dnsZoneId = object.dnsZoneId ?? "";
     message.ttl = (object.ttl !== undefined && object.ttl !== null) ? BigInt(object.ttl) : 0n;
     message.ptr = object.ptr ?? false;
+    return message;
+  },
+};
+
+function createBaseIpamCidr(): IpamCidr {
+  return { ipamCidrId: "", prefix: "" };
+}
+
+export const IpamCidr: MessageFns<IpamCidr> = {
+  encode(message: IpamCidr, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.ipamCidrId !== "") {
+      writer.uint32(10).string(message.ipamCidrId);
+    }
+    if (message.prefix !== "") {
+      writer.uint32(18).string(message.prefix);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IpamCidr {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseIpamCidr();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.ipamCidrId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.prefix = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<IpamCidr>, I>>(base?: I): IpamCidr {
+    return IpamCidr.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<IpamCidr>, I>>(object: I): IpamCidr {
+    const message = createBaseIpamCidr();
+    message.ipamCidrId = object.ipamCidrId ?? "";
+    message.prefix = object.prefix ?? "";
     return message;
   },
 };
@@ -2830,6 +2919,7 @@ export declare namespace PrimaryAddress {
     address?: string;
     oneToOneNat?: OneToOneNat.Input;
     dnsRecords?: DnsRecord.Input[];
+    delegatedPrefixes?: IpamCidr.Input[];
   };
 }
 
@@ -2847,6 +2937,13 @@ export declare namespace DnsRecord {
     dnsZoneId?: string;
     ttl?: bigint;
     ptr?: boolean;
+  };
+}
+
+export declare namespace IpamCidr {
+  type Input = {
+    ipamCidrId?: string;
+    prefix?: string;
   };
 }
 

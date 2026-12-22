@@ -16,16 +16,20 @@ import {
 } from "@yc-sdk/access";
 import { Operation } from "@yc-sdk/core/operation";
 import {
+  Calico,
   Cilium,
   Cluster,
   IPAllocationPolicy,
   KMSProvider,
+  ManageNetworkRoutes,
   MasterLogging,
   MasterMaintenancePolicy,
+  NativeNetworking,
   NetworkPolicy,
   ReleaseChannel,
   releaseChannelFromJSON,
   releaseChannelToNumber,
+  UnmanagedNetworking,
 } from "./cluster.js";
 import { Node } from "./node.js";
 import { NodeGroup } from "./node_group.js";
@@ -245,7 +249,23 @@ export interface CreateClusterRequest {
     | undefined;
   /** KMS provider configuration. */
   kmsProvider: KMSProvider | undefined;
-  cilium?: Cilium | undefined;
+  cilium?:
+    | Cilium
+    | undefined;
+  /** Managed networking in the cluster including VPC native routing (default on create when network_implementation is unset and network_policy.provider is not CALICO). */
+  nativeNetworking?:
+    | NativeNetworking
+    | undefined;
+  /** Managed Calico CNI. */
+  calico?:
+    | Calico
+    | undefined;
+  /** Bring-your-own CNI - service manages VPC routes to direct traffic to pod IPs to the nodes the pods are deployed on. */
+  manageNetworkRoutes?:
+    | ManageNetworkRoutes
+    | undefined;
+  /** Bring-your-own CNI - service does not manage VPC routes. */
+  unmanagedNetworking?: UnmanagedNetworking | undefined;
   workloadIdentityFederation: WorkloadIdentityFederationSpec | undefined;
 }
 
@@ -1560,6 +1580,10 @@ function createBaseCreateClusterRequest(): CreateClusterRequest {
     networkPolicy: undefined,
     kmsProvider: undefined,
     cilium: undefined,
+    nativeNetworking: undefined,
+    calico: undefined,
+    manageNetworkRoutes: undefined,
+    unmanagedNetworking: undefined,
     workloadIdentityFederation: undefined,
   };
 }
@@ -1607,6 +1631,18 @@ export const CreateClusterRequest: MessageFns<CreateClusterRequest> = {
     }
     if (message.cilium !== undefined) {
       Cilium.encode(message.cilium, writer.uint32(114).fork()).join();
+    }
+    if (message.nativeNetworking !== undefined) {
+      NativeNetworking.encode(message.nativeNetworking, writer.uint32(138).fork()).join();
+    }
+    if (message.calico !== undefined) {
+      Calico.encode(message.calico, writer.uint32(146).fork()).join();
+    }
+    if (message.manageNetworkRoutes !== undefined) {
+      ManageNetworkRoutes.encode(message.manageNetworkRoutes, writer.uint32(154).fork()).join();
+    }
+    if (message.unmanagedNetworking !== undefined) {
+      UnmanagedNetworking.encode(message.unmanagedNetworking, writer.uint32(162).fork()).join();
     }
     if (message.workloadIdentityFederation !== undefined) {
       WorkloadIdentityFederationSpec.encode(message.workloadIdentityFederation, writer.uint32(122).fork()).join();
@@ -1742,6 +1778,38 @@ export const CreateClusterRequest: MessageFns<CreateClusterRequest> = {
             message.cilium = Cilium.decode(reader, reader.uint32());
             continue;
           }
+          case 17: {
+            if (tag !== 138) {
+              break;
+            }
+
+            message.nativeNetworking = NativeNetworking.decode(reader, reader.uint32());
+            continue;
+          }
+          case 18: {
+            if (tag !== 146) {
+              break;
+            }
+
+            message.calico = Calico.decode(reader, reader.uint32());
+            continue;
+          }
+          case 19: {
+            if (tag !== 154) {
+              break;
+            }
+
+            message.manageNetworkRoutes = ManageNetworkRoutes.decode(reader, reader.uint32());
+            continue;
+          }
+          case 20: {
+            if (tag !== 162) {
+              break;
+            }
+
+            message.unmanagedNetworking = UnmanagedNetworking.decode(reader, reader.uint32());
+            continue;
+          }
           case 15: {
             if (tag !== 122) {
               break;
@@ -1798,6 +1866,18 @@ export const CreateClusterRequest: MessageFns<CreateClusterRequest> = {
       : undefined;
     message.cilium = (object.cilium !== undefined && object.cilium !== null)
       ? Cilium.fromPartial(object.cilium)
+      : undefined;
+    message.nativeNetworking = (object.nativeNetworking !== undefined && object.nativeNetworking !== null)
+      ? NativeNetworking.fromPartial(object.nativeNetworking)
+      : undefined;
+    message.calico = (object.calico !== undefined && object.calico !== null)
+      ? Calico.fromPartial(object.calico)
+      : undefined;
+    message.manageNetworkRoutes = (object.manageNetworkRoutes !== undefined && object.manageNetworkRoutes !== null)
+      ? ManageNetworkRoutes.fromPartial(object.manageNetworkRoutes)
+      : undefined;
+    message.unmanagedNetworking = (object.unmanagedNetworking !== undefined && object.unmanagedNetworking !== null)
+      ? UnmanagedNetworking.fromPartial(object.unmanagedNetworking)
       : undefined;
     message.workloadIdentityFederation =
       (object.workloadIdentityFederation !== undefined && object.workloadIdentityFederation !== null)
@@ -5017,6 +5097,10 @@ export declare namespace CreateClusterRequest {
     networkPolicy?: NetworkPolicy.Input;
     kmsProvider?: KMSProvider.Input;
     cilium?: Cilium.Input;
+    nativeNetworking?: NativeNetworking.Input;
+    calico?: Calico.Input;
+    manageNetworkRoutes?: ManageNetworkRoutes.Input;
+    unmanagedNetworking?: UnmanagedNetworking.Input;
     workloadIdentityFederation?: WorkloadIdentityFederationSpec.Input;
   };
 }

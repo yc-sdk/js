@@ -138,6 +138,16 @@ export interface TrunkConnectionTicketSpec {
   labels: { [key: string]: string };
   /** Deletion protection flag for the future TrunkConnection. */
   deletionProtection: boolean;
+  /** Single-port joint config. */
+  singlePortDirectJoint?:
+    | TrunkConnectionTicketSpec_SinglePortDirectJoint
+    | undefined;
+  /** LAG joint config. */
+  lagDirectJoint?:
+    | TrunkConnectionTicketSpec_LagDirectJoint
+    | undefined;
+  /** Partner-managed joint config. */
+  partnerJoint?: TrunkConnectionTicketSpec_PartnerJoint | undefined;
 }
 
 export interface TrunkConnectionTicketSpec_SinglePortDirectJoint {
@@ -347,6 +357,9 @@ function createBaseTrunkConnectionTicketSpec(): TrunkConnectionTicketSpec {
     userMessage: "",
     labels: {},
     deletionProtection: false,
+    singlePortDirectJoint: undefined,
+    lagDirectJoint: undefined,
+    partnerJoint: undefined,
   };
 }
 
@@ -372,6 +385,16 @@ export const TrunkConnectionTicketSpec: MessageFns<TrunkConnectionTicketSpec> = 
     });
     if (message.deletionProtection !== false) {
       writer.uint32(56).bool(message.deletionProtection);
+    }
+    if (message.singlePortDirectJoint !== undefined) {
+      TrunkConnectionTicketSpec_SinglePortDirectJoint.encode(message.singlePortDirectJoint, writer.uint32(82).fork())
+        .join();
+    }
+    if (message.lagDirectJoint !== undefined) {
+      TrunkConnectionTicketSpec_LagDirectJoint.encode(message.lagDirectJoint, writer.uint32(90).fork()).join();
+    }
+    if (message.partnerJoint !== undefined) {
+      TrunkConnectionTicketSpec_PartnerJoint.encode(message.partnerJoint, writer.uint32(98).fork()).join();
     }
     return writer;
   },
@@ -448,6 +471,33 @@ export const TrunkConnectionTicketSpec: MessageFns<TrunkConnectionTicketSpec> = 
             message.deletionProtection = reader.bool();
             continue;
           }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.singlePortDirectJoint = TrunkConnectionTicketSpec_SinglePortDirectJoint.decode(
+              reader,
+              reader.uint32(),
+            );
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.lagDirectJoint = TrunkConnectionTicketSpec_LagDirectJoint.decode(reader, reader.uint32());
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.partnerJoint = TrunkConnectionTicketSpec_PartnerJoint.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -480,6 +530,16 @@ export const TrunkConnectionTicketSpec: MessageFns<TrunkConnectionTicketSpec> = 
       {},
     );
     message.deletionProtection = object.deletionProtection ?? false;
+    message.singlePortDirectJoint =
+      (object.singlePortDirectJoint !== undefined && object.singlePortDirectJoint !== null)
+        ? TrunkConnectionTicketSpec_SinglePortDirectJoint.fromPartial(object.singlePortDirectJoint)
+        : undefined;
+    message.lagDirectJoint = (object.lagDirectJoint !== undefined && object.lagDirectJoint !== null)
+      ? TrunkConnectionTicketSpec_LagDirectJoint.fromPartial(object.lagDirectJoint)
+      : undefined;
+    message.partnerJoint = (object.partnerJoint !== undefined && object.partnerJoint !== null)
+      ? TrunkConnectionTicketSpec_PartnerJoint.fromPartial(object.partnerJoint)
+      : undefined;
     return message;
   },
 };
@@ -810,6 +870,9 @@ export declare namespace TrunkConnectionTicketSpec {
     userMessage?: string;
     labels?: { [key: string]: string };
     deletionProtection?: boolean;
+    singlePortDirectJoint?: TrunkConnectionTicketSpec_SinglePortDirectJoint.Input;
+    lagDirectJoint?: TrunkConnectionTicketSpec_LagDirectJoint.Input;
+    partnerJoint?: TrunkConnectionTicketSpec_PartnerJoint.Input;
   };
 }
 

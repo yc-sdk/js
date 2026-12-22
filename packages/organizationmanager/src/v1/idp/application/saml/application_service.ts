@@ -129,7 +129,16 @@ export interface CreateApplicationRequest {
     | AttributeMappingSpec
     | undefined;
   /** Group claims settings for the SAML application. */
-  groupClaimsSettings: GroupClaimsSettings | undefined;
+  groupClaimsSettings:
+    | GroupClaimsSettings
+    | undefined;
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface CreateApplicationRequest_LabelsEntry {
@@ -194,7 +203,16 @@ export interface UpdateApplicationRequest {
     | AttributeMappingSpec
     | undefined;
   /** New group claims settings for the SAML application. */
-  groupClaimsSettings: GroupClaimsSettings | undefined;
+  groupClaimsSettings:
+    | GroupClaimsSettings
+    | undefined;
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 export interface UpdateApplicationRequest_LabelsEntry {
@@ -556,6 +574,8 @@ function createBaseCreateApplicationRequest(): CreateApplicationRequest {
     securitySettings: undefined,
     attributeMapping: undefined,
     groupClaimsSettings: undefined,
+    visibleInMyApps: false,
+    displayName: "",
   };
 }
 
@@ -584,6 +604,12 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
     }
     if (message.groupClaimsSettings !== undefined) {
       GroupClaimsSettings.encode(message.groupClaimsSettings, writer.uint32(66).fork()).join();
+    }
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(72).bool(message.visibleInMyApps);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(82).string(message.displayName);
     }
     return writer;
   },
@@ -668,6 +694,22 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
             message.groupClaimsSettings = GroupClaimsSettings.decode(reader, reader.uint32());
             continue;
           }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -709,6 +751,8 @@ export const CreateApplicationRequest: MessageFns<CreateApplicationRequest> = {
     message.groupClaimsSettings = (object.groupClaimsSettings !== undefined && object.groupClaimsSettings !== null)
       ? GroupClaimsSettings.fromPartial(object.groupClaimsSettings)
       : undefined;
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -1041,6 +1085,8 @@ function createBaseUpdateApplicationRequest(): UpdateApplicationRequest {
     securitySettings: undefined,
     attributeMapping: undefined,
     groupClaimsSettings: undefined,
+    visibleInMyApps: false,
+    displayName: "",
   };
 }
 
@@ -1072,6 +1118,12 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
     }
     if (message.groupClaimsSettings !== undefined) {
       GroupClaimsSettings.encode(message.groupClaimsSettings, writer.uint32(74).fork()).join();
+    }
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(80).bool(message.visibleInMyApps);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(90).string(message.displayName);
     }
     return writer;
   },
@@ -1164,6 +1216,22 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
             message.groupClaimsSettings = GroupClaimsSettings.decode(reader, reader.uint32());
             continue;
           }
+          case 10: {
+            if (tag !== 80) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1206,6 +1274,8 @@ export const UpdateApplicationRequest: MessageFns<UpdateApplicationRequest> = {
     message.groupClaimsSettings = (object.groupClaimsSettings !== undefined && object.groupClaimsSettings !== null)
       ? GroupClaimsSettings.fromPartial(object.groupClaimsSettings)
       : undefined;
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -4387,6 +4457,8 @@ export declare namespace CreateApplicationRequest {
     securitySettings?: SecuritySettingsSpec.Input;
     attributeMapping?: AttributeMappingSpec.Input;
     groupClaimsSettings?: GroupClaimsSettings.Input;
+    visibleInMyApps?: boolean;
+    displayName?: string;
   };
 }
 
@@ -4427,6 +4499,8 @@ export declare namespace UpdateApplicationRequest {
     securitySettings?: SecuritySettings.Input;
     attributeMapping?: AttributeMappingSpec.Input;
     groupClaimsSettings?: GroupClaimsSettings.Input;
+    visibleInMyApps?: boolean;
+    displayName?: string;
   };
 }
 

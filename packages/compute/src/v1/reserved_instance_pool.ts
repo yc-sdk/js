@@ -145,12 +145,21 @@ export interface ReservedInstancePool_SlotStats {
   total: bigint;
   /** Number of slots used by running instances */
   used: bigint;
-  /** Number of slots available for instances (but not currently used) */
+  /**
+   * Number of slots available for instances (but not currently used).
+   * When allow_oversubscription is false, slots reserved for non-running instances are counted as occupied and excluded from available slots.
+   * When allow_oversubscription is true, non-running instances do not affect the number of available slots.
+   */
   available: bigint;
   /** Number of slots unavailable for some reason (for example because of underlying host failure) */
   unavailable: bigint;
   /** Number of slots requested for async update, but still waiting for resources and not yet available for usage */
   pending: bigint;
+  /**
+   * Number of slots reserved for non-running instances of the pool.
+   * Used only when allow_oversubscription is false; otherwise, this value is zero.
+   */
+  occupied: bigint;
 }
 
 export interface ReservedInstancePool_InstanceStats {
@@ -528,7 +537,7 @@ export const ReservedInstancePool: MessageFns<ReservedInstancePool> = {
 };
 
 function createBaseReservedInstancePool_SlotStats(): ReservedInstancePool_SlotStats {
-  return { total: 0n, used: 0n, available: 0n, unavailable: 0n, pending: 0n };
+  return { total: 0n, used: 0n, available: 0n, unavailable: 0n, pending: 0n, occupied: 0n };
 }
 
 export const ReservedInstancePool_SlotStats: MessageFns<ReservedInstancePool_SlotStats> = {
@@ -562,6 +571,12 @@ export const ReservedInstancePool_SlotStats: MessageFns<ReservedInstancePool_Slo
         throw new globalThis.Error("value provided for field message.pending of type int64 too large");
       }
       writer.uint32(40).int64(message.pending);
+    }
+    if (message.occupied !== 0n) {
+      if (BigInt.asIntN(64, message.occupied) !== message.occupied) {
+        throw new globalThis.Error("value provided for field message.occupied of type int64 too large");
+      }
+      writer.uint32(48).int64(message.occupied);
     }
     return writer;
   },
@@ -619,6 +634,14 @@ export const ReservedInstancePool_SlotStats: MessageFns<ReservedInstancePool_Slo
             message.pending = reader.int64() as bigint;
             continue;
           }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.occupied = reader.int64() as bigint;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -645,6 +668,7 @@ export const ReservedInstancePool_SlotStats: MessageFns<ReservedInstancePool_Slo
       ? BigInt(object.unavailable)
       : 0n;
     message.pending = (object.pending !== undefined && object.pending !== null) ? BigInt(object.pending) : 0n;
+    message.occupied = (object.occupied !== undefined && object.occupied !== null) ? BigInt(object.occupied) : 0n;
     return message;
   },
 };
@@ -996,6 +1020,7 @@ export declare namespace ReservedInstancePool_SlotStats {
     available?: bigint;
     unavailable?: bigint;
     pending?: bigint;
+    occupied?: bigint;
   };
 }
 

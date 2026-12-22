@@ -168,7 +168,16 @@ export interface Application {
     | GroupClaimsSettings
     | undefined;
   /** Identity provider metadata for the SAML application. */
-  identityProviderMetadata: IdentityProviderMetadata | undefined;
+  identityProviderMetadata:
+    | IdentityProviderMetadata
+    | undefined;
+  /**
+   * Whether the application is visible to assigned users in the My Applications portal.
+   * Default value: false.
+   */
+  visibleInMyApps: boolean;
+  /** Convenient name of the application. */
+  displayName: string;
 }
 
 /** Represents the status of a SAML application. */
@@ -264,6 +273,8 @@ export interface ServiceProvider {
   acsUrls: AssertionConsumerServiceURL[];
   /** Single Logout Service URLs. */
   sloUrls: SingleLogoutServiceURL[];
+  /** SP-initiated sign-on URL. */
+  signOnUrl: string;
 }
 
 /** Assertion Consumer Service URL configuration. */
@@ -515,6 +526,8 @@ function createBaseApplication(): Application {
     attributeMapping: undefined,
     groupClaimsSettings: undefined,
     identityProviderMetadata: undefined,
+    visibleInMyApps: false,
+    displayName: "",
   };
 }
 
@@ -558,6 +571,12 @@ export const Application: MessageFns<Application> = {
     }
     if (message.identityProviderMetadata !== undefined) {
       IdentityProviderMetadata.encode(message.identityProviderMetadata, writer.uint32(106).fork()).join();
+    }
+    if (message.visibleInMyApps !== false) {
+      writer.uint32(112).bool(message.visibleInMyApps);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(122).string(message.displayName);
     }
     return writer;
   },
@@ -682,6 +701,22 @@ export const Application: MessageFns<Application> = {
             message.identityProviderMetadata = IdentityProviderMetadata.decode(reader, reader.uint32());
             continue;
           }
+          case 14: {
+            if (tag !== 112) {
+              break;
+            }
+
+            message.visibleInMyApps = reader.bool();
+            continue;
+          }
+          case 15: {
+            if (tag !== 122) {
+              break;
+            }
+
+            message.displayName = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -731,6 +766,8 @@ export const Application: MessageFns<Application> = {
       (object.identityProviderMetadata !== undefined && object.identityProviderMetadata !== null)
         ? IdentityProviderMetadata.fromPartial(object.identityProviderMetadata)
         : undefined;
+    message.visibleInMyApps = object.visibleInMyApps ?? false;
+    message.displayName = object.displayName ?? "";
     return message;
   },
 };
@@ -894,7 +931,7 @@ export const IdentityProviderMetadata: MessageFns<IdentityProviderMetadata> = {
 };
 
 function createBaseServiceProvider(): ServiceProvider {
-  return { entityId: "", acsUrls: [], sloUrls: [] };
+  return { entityId: "", acsUrls: [], sloUrls: [], signOnUrl: "" };
 }
 
 export const ServiceProvider: MessageFns<ServiceProvider> = {
@@ -907,6 +944,9 @@ export const ServiceProvider: MessageFns<ServiceProvider> = {
     }
     for (const v of message.sloUrls) {
       SingleLogoutServiceURL.encode(v!, writer.uint32(26).fork()).join();
+    }
+    if (message.signOnUrl !== "") {
+      writer.uint32(34).string(message.signOnUrl);
     }
     return writer;
   },
@@ -948,6 +988,14 @@ export const ServiceProvider: MessageFns<ServiceProvider> = {
             message.sloUrls.push(SingleLogoutServiceURL.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.signOnUrl = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -968,6 +1016,7 @@ export const ServiceProvider: MessageFns<ServiceProvider> = {
     message.entityId = object.entityId ?? "";
     message.acsUrls = object.acsUrls?.map((e) => AssertionConsumerServiceURL.fromPartial(e)) || [];
     message.sloUrls = object.sloUrls?.map((e) => SingleLogoutServiceURL.fromPartial(e)) || [];
+    message.signOnUrl = object.signOnUrl ?? "";
     return message;
   },
 };
@@ -1526,6 +1575,8 @@ export declare namespace Application {
     attributeMapping?: AttributeMapping.Input;
     groupClaimsSettings?: GroupClaimsSettings.Input;
     identityProviderMetadata?: IdentityProviderMetadata.Input;
+    visibleInMyApps?: boolean;
+    displayName?: string;
   };
 }
 
@@ -1543,6 +1594,7 @@ export declare namespace ServiceProvider {
     entityId: string;
     acsUrls?: AssertionConsumerServiceURL.Input[];
     sloUrls?: SingleLogoutServiceURL.Input[];
+    signOnUrl?: string;
   };
 }
 
