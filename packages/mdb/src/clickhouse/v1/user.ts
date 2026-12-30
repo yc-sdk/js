@@ -97,6 +97,13 @@ export interface User {
     | undefined;
   /** Deletion protection mode. Default value is `DELETION_PROTECTION_MODE_DISABLED`. */
   deletionProtectionMode: DeletionProtectionMode;
+  /** Constraints keyed by the REST field name in UserSettings (for example, maxExecutionTime). */
+  constraints: { [key: string]: SettingConstraint };
+}
+
+export interface User_ConstraintsEntry {
+  key: string;
+  value: SettingConstraint | undefined;
 }
 
 export interface Permission {
@@ -3294,6 +3301,20 @@ export interface ConnectionManager {
   connectionId: string;
 }
 
+/** Constraints on changes to a user setting. */
+export interface SettingConstraint {
+  /** Inclusive lower bound for a numeric setting, as a decimal string in the setting's API units. */
+  min:
+    | string
+    | undefined;
+  /** Inclusive upper bound for a numeric setting, as a decimal string in the setting's API units. */
+  max:
+    | string
+    | undefined;
+  /** Whether the user is prevented from changing this setting. */
+  readonly: boolean;
+}
+
 export interface UserSpec {
   /** User name. */
   name: string;
@@ -3323,6 +3344,13 @@ export interface UserSpec {
     | undefined;
   /** Deletion protection mode. Default value is `DELETION_PROTECTION_MODE_DISABLED`. */
   deletionProtectionMode: DeletionProtectionMode;
+  /** Constraints keyed by the REST field name in UserSettings (for example, maxExecutionTime). */
+  constraints: { [key: string]: SettingConstraint };
+}
+
+export interface UserSpec_ConstraintsEntry {
+  key: string;
+  value: SettingConstraint | undefined;
 }
 
 function createBaseUser(): User {
@@ -3336,6 +3364,7 @@ function createBaseUser(): User {
     authMethod: AuthMethod.AUTH_METHOD_UNSPECIFIED,
     userConnectionManager: undefined,
     deletionProtectionMode: DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED,
+    constraints: {},
   };
 }
 
@@ -3368,6 +3397,9 @@ export const User: MessageFns<User> = {
     if (message.deletionProtectionMode !== DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED) {
       writer.uint32(72).int32(deletionProtectionModeToNumber(message.deletionProtectionMode));
     }
+    globalThis.Object.entries(message.constraints).forEach(([key, value]: [string, SettingConstraint]) => {
+      User_ConstraintsEntry.encode({ key: key as any, value }, writer.uint32(8010).fork()).join();
+    });
     return writer;
   },
 
@@ -3456,6 +3488,17 @@ export const User: MessageFns<User> = {
             message.deletionProtectionMode = deletionProtectionModeFromJSON(reader.int32());
             continue;
           }
+          case 1001: {
+            if (tag !== 8010) {
+              break;
+            }
+
+            const entry1001 = User_ConstraintsEntry.decode(reader, reader.uint32());
+            if (entry1001.value !== undefined) {
+              message.constraints[entry1001.key] = entry1001.value;
+            }
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -3490,6 +3533,84 @@ export const User: MessageFns<User> = {
         : undefined;
     message.deletionProtectionMode = object.deletionProtectionMode ??
       DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED;
+    message.constraints = (globalThis.Object.entries(object.constraints ?? {}) as [string, SettingConstraint][]).reduce(
+      (acc: { [key: string]: SettingConstraint }, [key, value]: [string, SettingConstraint]) => {
+        if (value !== undefined) {
+          acc[key] = SettingConstraint.fromPartial(value);
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseUser_ConstraintsEntry(): User_ConstraintsEntry {
+  return { key: "", value: undefined };
+}
+
+export const User_ConstraintsEntry: MessageFns<User_ConstraintsEntry> = {
+  encode(message: User_ConstraintsEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined) {
+      SettingConstraint.encode(message.value, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): User_ConstraintsEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUser_ConstraintsEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = SettingConstraint.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<User_ConstraintsEntry>, I>>(base?: I): User_ConstraintsEntry {
+    return User_ConstraintsEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<User_ConstraintsEntry>, I>>(object: I): User_ConstraintsEntry {
+    const message = createBaseUser_ConstraintsEntry();
+    message.key = object.key ?? "";
+    message.value = (object.value !== undefined && object.value !== null)
+      ? SettingConstraint.fromPartial(object.value)
+      : undefined;
     return message;
   },
 };
@@ -6530,6 +6651,85 @@ export const ConnectionManager: MessageFns<ConnectionManager> = {
   },
 };
 
+function createBaseSettingConstraint(): SettingConstraint {
+  return { min: undefined, max: undefined, readonly: false };
+}
+
+export const SettingConstraint: MessageFns<SettingConstraint> = {
+  encode(message: SettingConstraint, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.min !== undefined) {
+      StringValue.encode({ value: message.min! }, writer.uint32(10).fork()).join();
+    }
+    if (message.max !== undefined) {
+      StringValue.encode({ value: message.max! }, writer.uint32(18).fork()).join();
+    }
+    if (message.readonly !== false) {
+      writer.uint32(24).bool(message.readonly);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SettingConstraint {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSettingConstraint();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.min = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.max = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.readonly = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<SettingConstraint>, I>>(base?: I): SettingConstraint {
+    return SettingConstraint.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SettingConstraint>, I>>(object: I): SettingConstraint {
+    const message = createBaseSettingConstraint();
+    message.min = object.min ?? undefined;
+    message.max = object.max ?? undefined;
+    message.readonly = object.readonly ?? false;
+    return message;
+  },
+};
+
 function createBaseUserSpec(): UserSpec {
   return {
     name: "",
@@ -6541,6 +6741,7 @@ function createBaseUserSpec(): UserSpec {
     authMethod: AuthMethod.AUTH_METHOD_UNSPECIFIED,
     userConnectionManager: undefined,
     deletionProtectionMode: DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED,
+    constraints: {},
   };
 }
 
@@ -6573,6 +6774,9 @@ export const UserSpec: MessageFns<UserSpec> = {
     if (message.deletionProtectionMode !== DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED) {
       writer.uint32(72).int32(deletionProtectionModeToNumber(message.deletionProtectionMode));
     }
+    globalThis.Object.entries(message.constraints).forEach(([key, value]: [string, SettingConstraint]) => {
+      UserSpec_ConstraintsEntry.encode({ key: key as any, value }, writer.uint32(82).fork()).join();
+    });
     return writer;
   },
 
@@ -6661,6 +6865,17 @@ export const UserSpec: MessageFns<UserSpec> = {
             message.deletionProtectionMode = deletionProtectionModeFromJSON(reader.int32());
             continue;
           }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            const entry10 = UserSpec_ConstraintsEntry.decode(reader, reader.uint32());
+            if (entry10.value !== undefined) {
+              message.constraints[entry10.key] = entry10.value;
+            }
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6693,6 +6908,84 @@ export const UserSpec: MessageFns<UserSpec> = {
         : undefined;
     message.deletionProtectionMode = object.deletionProtectionMode ??
       DeletionProtectionMode.DELETION_PROTECTION_MODE_UNSPECIFIED;
+    message.constraints = (globalThis.Object.entries(object.constraints ?? {}) as [string, SettingConstraint][]).reduce(
+      (acc: { [key: string]: SettingConstraint }, [key, value]: [string, SettingConstraint]) => {
+        if (value !== undefined) {
+          acc[key] = SettingConstraint.fromPartial(value);
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseUserSpec_ConstraintsEntry(): UserSpec_ConstraintsEntry {
+  return { key: "", value: undefined };
+}
+
+export const UserSpec_ConstraintsEntry: MessageFns<UserSpec_ConstraintsEntry> = {
+  encode(message: UserSpec_ConstraintsEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined) {
+      SettingConstraint.encode(message.value, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UserSpec_ConstraintsEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUserSpec_ConstraintsEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = SettingConstraint.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<UserSpec_ConstraintsEntry>, I>>(base?: I): UserSpec_ConstraintsEntry {
+    return UserSpec_ConstraintsEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserSpec_ConstraintsEntry>, I>>(object: I): UserSpec_ConstraintsEntry {
+    const message = createBaseUserSpec_ConstraintsEntry();
+    message.key = object.key ?? "";
+    message.value = (object.value !== undefined && object.value !== null)
+      ? SettingConstraint.fromPartial(object.value)
+      : undefined;
     return message;
   },
 };
@@ -6730,6 +7023,7 @@ export declare namespace User {
     authMethod?: AuthMethod;
     userConnectionManager?: UserConnectionManager.Input;
     deletionProtectionMode?: DeletionProtectionMode;
+    constraints?: { [key: string]: SettingConstraint.Input };
   };
 }
 
@@ -6949,6 +7243,14 @@ export declare namespace ConnectionManager {
   };
 }
 
+export declare namespace SettingConstraint {
+  type Input = {
+    min?: string | undefined;
+    max?: string | undefined;
+    readonly?: boolean;
+  };
+}
+
 export declare namespace UserSpec {
   type Input = {
     name: string;
@@ -6960,5 +7262,6 @@ export declare namespace UserSpec {
     authMethod?: AuthMethod;
     userConnectionManager?: UserConnectionManager.Input;
     deletionProtectionMode?: DeletionProtectionMode;
+    constraints?: { [key: string]: SettingConstraint.Input };
   };
 }

@@ -4,7 +4,7 @@
 import { type CallOptions, YcClient, type YcOperation, type YcSdk } from '@yc-sdk/core';
 import { Backup } from './backup.js';
 import { Cluster, Host, Shard } from './cluster.js';
-import { AddClusterHostsMetadata, AddClusterHostsRequest, AddClusterShardMetadata, AddClusterShardRequest, BackupClusterMetadata, BackupClusterRequest, ClusterServiceDefinition, CreateClusterMetadata, CreateClusterRequest, DeleteClusterHostsMetadata, DeleteClusterHostsRequest, DeleteClusterMetadata, DeleteClusterRequest, DeleteClusterShardMetadata, DeleteClusterShardRequest, EnableClusterShardingMetadata, EnableClusterShardingRequest, GetClusterRequest, GetClusterShardRequest, ListClusterBackupsRequest, ListClusterBackupsResponse, ListClusterHostsRequest, ListClusterHostsResponse, ListClusterLogsRequest, ListClusterLogsResponse, ListClusterOperationsRequest, ListClusterOperationsResponse, ListClusterShardsRequest, ListClusterShardsResponse, ListClustersRequest, ListClustersResponse, LogRecord, MoveClusterMetadata, MoveClusterRequest, RescheduleMaintenanceMetadata, RescheduleMaintenanceRequest, ResetupHostsMetadata, ResetupHostsRequest, RestartHostsMetadata, RestartHostsRequest, RestoreClusterMetadata, RestoreClusterRequest, SetBalancerStatusMetadata, SetBalancerStatusRequest, StartClusterMetadata, StartClusterRequest, StepdownHostsMetadata, StepdownHostsRequest, StopClusterMetadata, StopClusterRequest, StreamClusterLogsRequest, StreamLogRecord, UpdateClusterHostsMetadata, UpdateClusterHostsRequest, UpdateClusterMetadata, UpdateClusterRequest } from './cluster_service.js';
+import { AddClusterHostsMetadata, AddClusterHostsRequest, AddClusterShardMetadata, AddClusterShardRequest, BackupClusterMetadata, BackupClusterRequest, ClusterServiceDefinition, CreateClusterMetadata, CreateClusterRequest, DeleteClusterHostsMetadata, DeleteClusterHostsRequest, DeleteClusterMetadata, DeleteClusterRequest, DeleteClusterShardMetadata, DeleteClusterShardRequest, EnableClusterShardingMetadata, EnableClusterShardingRequest, GetClusterRequest, GetClusterShardRequest, ListClusterBackupsRequest, ListClusterBackupsResponse, ListClusterHostsRequest, ListClusterHostsResponse, ListClusterLogsRequest, ListClusterLogsResponse, ListClusterOperationsRequest, ListClusterOperationsResponse, ListClusterShardsRequest, ListClusterShardsResponse, ListClustersRequest, ListClustersResponse, LogRecord, MoveClusterMetadata, MoveClusterRequest, PromoteHostsMetadata, PromoteHostsRequest, RescheduleMaintenanceMetadata, RescheduleMaintenanceRequest, ResetupHostsMetadata, ResetupHostsRequest, RestartHostsMetadata, RestartHostsRequest, RestoreClusterMetadata, RestoreClusterRequest, SetBalancerStatusMetadata, SetBalancerStatusRequest, StartClusterMetadata, StartClusterRequest, StepdownHostsMetadata, StepdownHostsRequest, StopClusterMetadata, StopClusterRequest, StreamClusterLogsRequest, StreamLogRecord, UpdateClusterHostsMetadata, UpdateClusterHostsRequest, UpdateClusterMetadata, UpdateClusterRequest } from './cluster_service.js';
 import { AccessBinding, AccessBindingsOperationResult, ListAccessBindingsRequest, ListAccessBindingsResponse, SetAccessBindingsMetadata, SetAccessBindingsRequest, UpdateAccessBindingsMetadata, UpdateAccessBindingsRequest } from '@yc-sdk/access';
 import { Operation } from '@yc-sdk/core/operation';
 
@@ -250,6 +250,14 @@ export class ClusterClient extends YcClient {
    */
   stepdownHosts(request: StepdownHostsRequest.Input, options?: CallOptions): Promise<YcOperation<StepdownHostsMetadata, void>> {
     return this.operation(ClusterServiceDefinition.methods.stepdownHosts, request, options, { metadata: StepdownHostsMetadata });
+  }
+
+  /**
+   * Switches primary to the specified hosts.
+   * (-- api-linter: yc::1702::method-verb-prefix=disabled --)
+   */
+  promoteHosts(request: PromoteHostsRequest.Input, options?: CallOptions): Promise<YcOperation<PromoteHostsMetadata, void>> {
+    return this.operation(ClusterServiceDefinition.methods.promoteHosts, request, options, { metadata: PromoteHostsMetadata });
   }
 
   /**

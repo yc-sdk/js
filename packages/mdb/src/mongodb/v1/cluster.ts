@@ -73,6 +73,7 @@ export interface Cluster {
   /** Indicates current sharding status of the cluster. */
   sharded: boolean;
   /**
+   * Deprecated. Use maintenance_windows instead.
    * Maintenance window for the cluster.
    *
    * @deprecated

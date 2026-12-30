@@ -1418,7 +1418,10 @@ export const TalkServiceDefinition = {
       responseStream: false,
       options: {},
     },
-    /** rpc for uploading talk document as single message */
+    /**
+     * rpc for uploading talk document as single message
+     * This method is available only via gRPC. REST is not supported.
+     */
     upload: {
       name: "Upload",
       requestType: UploadTalkRequest as typeof UploadTalkRequest,
@@ -1468,7 +1471,10 @@ export const TalkServiceDefinition = {
         },
       },
     },
-    /** rpc for uploading text talk document */
+    /**
+     * rpc for uploading text talk document
+     * This method is available only via gRPC. REST is not supported.
+     */
     uploadText: {
       name: "UploadText",
       requestType: UploadTextRequest as typeof UploadTextRequest,

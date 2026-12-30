@@ -20,6 +20,7 @@ export class TalkClient extends YcClient {
 
   /**
    * rpc for uploading talk document as single message
+   * This method is available only via gRPC. REST is not supported.
    */
   upload(request: UploadTalkRequest.Input, options?: CallOptions): Promise<UploadTalkResponse> {
     return this.unary(TalkServiceDefinition.methods.upload, request, options);
@@ -27,6 +28,7 @@ export class TalkClient extends YcClient {
 
   /**
    * rpc for uploading text talk document
+   * This method is available only via gRPC. REST is not supported.
    */
   uploadText(request: UploadTextRequest.Input, options?: CallOptions): Promise<UploadTextResponse> {
     return this.unary(TalkServiceDefinition.methods.uploadText, request, options);

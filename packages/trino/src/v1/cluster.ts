@@ -6,7 +6,9 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@yc-sdk/core/wire";
+import { Duration } from "@yc-sdk/core/google/protobuf";
 import { Timestamp } from "@yc-sdk/core/google/protobuf";
+import { Int64Value } from "@yc-sdk/core/google/protobuf";
 import { LogLevel_Level, logLevel_LevelFromJSON, logLevel_LevelToNumber } from "@yc-sdk/logging/v1";
 import { MaintenanceWindows } from "@yc-sdk/mdb/v1";
 import { AccessControlConfig } from "./access_control.js";
@@ -676,6 +678,56 @@ export interface AutoScalePolicy {
   minCount: bigint;
   /** Maximum number of worker instances. */
   maxCount: bigint;
+  /**
+   * Settings of worker autoscaling.
+   * On update of the whole policy an omitted value keeps the current settings
+   * and an empty value resets every setting to its default.
+   */
+  scalingConfig: AutoScalePolicy_ScalingConfig | undefined;
+}
+
+export interface AutoScalePolicy_ScalingConfig {
+  /**
+   * Target average CPU utilization of workers, as a percentage of requested CPU.
+   * The autoscaler does not scale on CPU while the utilization stays close to the target.
+   * If not set, the service default is used.
+   */
+  cpuUtilizationTarget:
+    | bigint
+    | undefined;
+  /**
+   * Target utilization of the worker query memory pool, in percent.
+   * The autoscaler considers both average utilization and memory pressure on individual workers.
+   * If not set, the service default is used.
+   */
+  queryMemoryUtilizationTarget:
+    | bigint
+    | undefined;
+  /**
+   * How long the load must stay low before the number of workers is reduced.
+   * During this period the pool keeps the highest number of workers the load required.
+   * After that the pool shrinks gradually, and each removed worker first gets drain_timeout to finish its tasks.
+   * If not set, the service default is used.
+   */
+  scaleDownStabilizationWindow:
+    | Duration
+    | undefined;
+  /**
+   * How long the last worker stays after the last query before the pool scales to zero.
+   * Applies only when min_count is 0.
+   * The last worker never stops earlier than scale_down_stabilization_window allows.
+   * If not set, the service default is used.
+   */
+  scaleToZeroIdleTimeout:
+    | Duration
+    | undefined;
+  /**
+   * How long a worker selected for removal is given to finish its tasks.
+   * After the timeout the worker starts to shut down, but its unfinished tasks
+   * keep running until the shutdown grace period of the worker ends, so they can outlive the timeout.
+   * If not set, the service default is used.
+   */
+  drainTimeout: Duration | undefined;
 }
 
 function createBaseCluster(): Cluster {
@@ -2795,7 +2847,7 @@ export const FixedScalePolicy: MessageFns<FixedScalePolicy> = {
 };
 
 function createBaseAutoScalePolicy(): AutoScalePolicy {
-  return { minCount: 0n, maxCount: 0n };
+  return { minCount: 0n, maxCount: 0n, scalingConfig: undefined };
 }
 
 export const AutoScalePolicy: MessageFns<AutoScalePolicy> = {
@@ -2811,6 +2863,9 @@ export const AutoScalePolicy: MessageFns<AutoScalePolicy> = {
         throw new globalThis.Error("value provided for field message.maxCount of type int64 too large");
       }
       writer.uint32(16).int64(message.maxCount);
+    }
+    if (message.scalingConfig !== undefined) {
+      AutoScalePolicy_ScalingConfig.encode(message.scalingConfig, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2844,6 +2899,14 @@ export const AutoScalePolicy: MessageFns<AutoScalePolicy> = {
             message.maxCount = reader.int64() as bigint;
             continue;
           }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.scalingConfig = AutoScalePolicy_ScalingConfig.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -2863,6 +2926,133 @@ export const AutoScalePolicy: MessageFns<AutoScalePolicy> = {
     const message = createBaseAutoScalePolicy();
     message.minCount = (object.minCount !== undefined && object.minCount !== null) ? BigInt(object.minCount) : 0n;
     message.maxCount = (object.maxCount !== undefined && object.maxCount !== null) ? BigInt(object.maxCount) : 0n;
+    message.scalingConfig = (object.scalingConfig !== undefined && object.scalingConfig !== null)
+      ? AutoScalePolicy_ScalingConfig.fromPartial(object.scalingConfig)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseAutoScalePolicy_ScalingConfig(): AutoScalePolicy_ScalingConfig {
+  return {
+    cpuUtilizationTarget: undefined,
+    queryMemoryUtilizationTarget: undefined,
+    scaleDownStabilizationWindow: undefined,
+    scaleToZeroIdleTimeout: undefined,
+    drainTimeout: undefined,
+  };
+}
+
+export const AutoScalePolicy_ScalingConfig: MessageFns<AutoScalePolicy_ScalingConfig> = {
+  encode(message: AutoScalePolicy_ScalingConfig, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.cpuUtilizationTarget !== undefined) {
+      Int64Value.encode({ value: message.cpuUtilizationTarget! }, writer.uint32(10).fork()).join();
+    }
+    if (message.queryMemoryUtilizationTarget !== undefined) {
+      Int64Value.encode({ value: message.queryMemoryUtilizationTarget! }, writer.uint32(18).fork()).join();
+    }
+    if (message.scaleDownStabilizationWindow !== undefined) {
+      Duration.encode(message.scaleDownStabilizationWindow, writer.uint32(26).fork()).join();
+    }
+    if (message.scaleToZeroIdleTimeout !== undefined) {
+      Duration.encode(message.scaleToZeroIdleTimeout, writer.uint32(34).fork()).join();
+    }
+    if (message.drainTimeout !== undefined) {
+      Duration.encode(message.drainTimeout, writer.uint32(42).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AutoScalePolicy_ScalingConfig {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseAutoScalePolicy_ScalingConfig();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.cpuUtilizationTarget = Int64Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.queryMemoryUtilizationTarget = Int64Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.scaleDownStabilizationWindow = Duration.decode(reader, reader.uint32());
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.scaleToZeroIdleTimeout = Duration.decode(reader, reader.uint32());
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.drainTimeout = Duration.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<AutoScalePolicy_ScalingConfig>, I>>(base?: I): AutoScalePolicy_ScalingConfig {
+    return AutoScalePolicy_ScalingConfig.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AutoScalePolicy_ScalingConfig>, I>>(
+    object: I,
+  ): AutoScalePolicy_ScalingConfig {
+    const message = createBaseAutoScalePolicy_ScalingConfig();
+    message.cpuUtilizationTarget = (object.cpuUtilizationTarget !== undefined && object.cpuUtilizationTarget !== null)
+      ? BigInt(object.cpuUtilizationTarget)
+      : undefined;
+    message.queryMemoryUtilizationTarget =
+      (object.queryMemoryUtilizationTarget !== undefined && object.queryMemoryUtilizationTarget !== null)
+        ? BigInt(object.queryMemoryUtilizationTarget)
+        : undefined;
+    message.scaleDownStabilizationWindow =
+      (object.scaleDownStabilizationWindow !== undefined && object.scaleDownStabilizationWindow !== null)
+        ? Duration.fromPartial(object.scaleDownStabilizationWindow)
+        : undefined;
+    message.scaleToZeroIdleTimeout =
+      (object.scaleToZeroIdleTimeout !== undefined && object.scaleToZeroIdleTimeout !== null)
+        ? Duration.fromPartial(object.scaleToZeroIdleTimeout)
+        : undefined;
+    message.drainTimeout = (object.drainTimeout !== undefined && object.drainTimeout !== null)
+      ? Duration.fromPartial(object.drainTimeout)
+      : undefined;
     return message;
   },
 };
@@ -3067,5 +3257,16 @@ export declare namespace AutoScalePolicy {
   type Input = {
     minCount?: bigint;
     maxCount?: bigint;
+    scalingConfig?: AutoScalePolicy_ScalingConfig.Input;
+  };
+}
+
+export declare namespace AutoScalePolicy_ScalingConfig {
+  type Input = {
+    cpuUtilizationTarget?: bigint | undefined;
+    queryMemoryUtilizationTarget?: bigint | undefined;
+    scaleDownStabilizationWindow?: Duration.Input;
+    scaleToZeroIdleTimeout?: Duration.Input;
+    drainTimeout?: Duration.Input;
   };
 }

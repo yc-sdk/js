@@ -843,6 +843,10 @@ export interface RestoreClusterRequest {
   restoreHba: boolean;
   /** Service account that will be used to access a Yandex Cloud resources */
   serviceAccountId: string;
+  /** Logging configuration for the restored cluster. */
+  logging:
+    | LoggingConfig
+    | undefined;
   /** ID of the key to encrypt cluster disks. */
   diskEncryptionKeyId: string | undefined;
 }
@@ -4302,6 +4306,7 @@ function createBaseRestoreClusterRequest(): RestoreClusterRequest {
     restorePxf: false,
     restoreHba: false,
     serviceAccountId: "",
+    logging: undefined,
     diskEncryptionKeyId: undefined,
   };
 }
@@ -4385,6 +4390,9 @@ export const RestoreClusterRequest: MessageFns<RestoreClusterRequest> = {
     }
     if (message.serviceAccountId !== "") {
       writer.uint32(194).string(message.serviceAccountId);
+    }
+    if (message.logging !== undefined) {
+      LoggingConfig.encode(message.logging, writer.uint32(210).fork()).join();
     }
     if (message.diskEncryptionKeyId !== undefined) {
       StringValue.encode({ value: message.diskEncryptionKeyId! }, writer.uint32(114).fork()).join();
@@ -4600,6 +4608,14 @@ export const RestoreClusterRequest: MessageFns<RestoreClusterRequest> = {
             message.serviceAccountId = reader.string();
             continue;
           }
+          case 26: {
+            if (tag !== 210) {
+              break;
+            }
+
+            message.logging = LoggingConfig.decode(reader, reader.uint32());
+            continue;
+          }
           case 14: {
             if (tag !== 114) {
               break;
@@ -4671,6 +4687,9 @@ export const RestoreClusterRequest: MessageFns<RestoreClusterRequest> = {
     message.restorePxf = object.restorePxf ?? false;
     message.restoreHba = object.restoreHba ?? false;
     message.serviceAccountId = object.serviceAccountId ?? "";
+    message.logging = (object.logging !== undefined && object.logging !== null)
+      ? LoggingConfig.fromPartial(object.logging)
+      : undefined;
     message.diskEncryptionKeyId = object.diskEncryptionKeyId ?? undefined;
     return message;
   },
@@ -7210,6 +7229,7 @@ export declare namespace RestoreClusterRequest {
     restorePxf?: boolean;
     restoreHba?: boolean;
     serviceAccountId?: string;
+    logging?: LoggingConfig.Input;
     diskEncryptionKeyId?: string | undefined;
   };
 }

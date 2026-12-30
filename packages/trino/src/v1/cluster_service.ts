@@ -3102,7 +3102,10 @@ export const ClusterServiceDefinition = {
           ],
           578365826: [
             new Uint8Array([
-              46,
+              49,
+              58,
+              1,
+              42,
               34,
               44,
               47,

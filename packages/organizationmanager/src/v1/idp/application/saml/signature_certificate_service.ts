@@ -10,6 +10,59 @@ import { FieldMask } from "@yc-sdk/core/google/protobuf";
 import { Operation } from "@yc-sdk/core/operation";
 import { SignatureCertificate } from "./signature_certificate.js";
 
+/** Intended use of a SAML application certificate. */
+export const SignatureCertificateType = {
+  /** SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED - The certificate type is not specified. */
+  SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED: "SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED",
+  /** SIGN_RESPONSE - Sign SAML responses. */
+  SIGN_RESPONSE: "SIGN_RESPONSE",
+  /** ENCRYPT_RESPONSE - Encrypt assertions in SAML responses. */
+  ENCRYPT_RESPONSE: "ENCRYPT_RESPONSE",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type SignatureCertificateType = typeof SignatureCertificateType[keyof typeof SignatureCertificateType];
+
+export namespace SignatureCertificateType {
+  export type SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED =
+    typeof SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED;
+  export type SIGN_RESPONSE = typeof SignatureCertificateType.SIGN_RESPONSE;
+  export type ENCRYPT_RESPONSE = typeof SignatureCertificateType.ENCRYPT_RESPONSE;
+  export type UNRECOGNIZED = typeof SignatureCertificateType.UNRECOGNIZED;
+}
+
+export function signatureCertificateTypeFromJSON(object: any): SignatureCertificateType {
+  switch (object) {
+    case 0:
+    case "SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED":
+      return SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED;
+    case 1:
+    case "SIGN_RESPONSE":
+      return SignatureCertificateType.SIGN_RESPONSE;
+    case 2:
+    case "ENCRYPT_RESPONSE":
+      return SignatureCertificateType.ENCRYPT_RESPONSE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SignatureCertificateType.UNRECOGNIZED;
+  }
+}
+
+export function signatureCertificateTypeToNumber(object: SignatureCertificateType): number {
+  switch (object) {
+    case SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED:
+      return 0;
+    case SignatureCertificateType.SIGN_RESPONSE:
+      return 1;
+    case SignatureCertificateType.ENCRYPT_RESPONSE:
+      return 2;
+    case SignatureCertificateType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 /** Request to get a signature certificate by ID. */
 export interface GetSignatureCertificateRequest {
   /** ID of the signature certificate to return. */
@@ -26,6 +79,8 @@ export interface ListSignatureCertificatesRequest {
   pageToken: string;
   /** A filter expression that filters resources listed in the response. */
   filter: string;
+  /** Type of certificates to list. */
+  type: SignatureCertificateType;
 }
 
 /** Response message for [SignatureCertificateService.List]. */
@@ -87,6 +142,22 @@ export interface DeleteSignatureCertificateMetadata {
   signatureCertificateId: string;
 }
 
+/** Request to upload a service provider certificate. */
+export interface UploadSignatureCertificateRequest {
+  /** ID of the SAML application to upload the certificate for. */
+  applicationId: string;
+  /** Intended use of the certificate. */
+  type: SignatureCertificateType;
+  /** Raw content of certificate file. */
+  content: string;
+}
+
+/** Metadata for the [SignatureCertificateService.Upload] operation. */
+export interface UploadSignatureCertificateMetadata {
+  /** ID of the uploaded certificate. */
+  signatureCertificateId: string;
+}
+
 function createBaseGetSignatureCertificateRequest(): GetSignatureCertificateRequest {
   return { signatureCertificateId: "" };
 }
@@ -145,7 +216,13 @@ export const GetSignatureCertificateRequest: MessageFns<GetSignatureCertificateR
 };
 
 function createBaseListSignatureCertificatesRequest(): ListSignatureCertificatesRequest {
-  return { applicationId: "", pageSize: 0n, pageToken: "", filter: "" };
+  return {
+    applicationId: "",
+    pageSize: 0n,
+    pageToken: "",
+    filter: "",
+    type: SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED,
+  };
 }
 
 export const ListSignatureCertificatesRequest: MessageFns<ListSignatureCertificatesRequest> = {
@@ -164,6 +241,9 @@ export const ListSignatureCertificatesRequest: MessageFns<ListSignatureCertifica
     }
     if (message.filter !== "") {
       writer.uint32(34).string(message.filter);
+    }
+    if (message.type !== SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED) {
+      writer.uint32(40).int32(signatureCertificateTypeToNumber(message.type));
     }
     return writer;
   },
@@ -213,6 +293,14 @@ export const ListSignatureCertificatesRequest: MessageFns<ListSignatureCertifica
             message.filter = reader.string();
             continue;
           }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.type = signatureCertificateTypeFromJSON(reader.int32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -238,6 +326,7 @@ export const ListSignatureCertificatesRequest: MessageFns<ListSignatureCertifica
     message.pageSize = (object.pageSize !== undefined && object.pageSize !== null) ? BigInt(object.pageSize) : 0n;
     message.pageToken = object.pageToken ?? "";
     message.filter = object.filter ?? "";
+    message.type = object.type ?? SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED;
     return message;
   },
 };
@@ -722,6 +811,148 @@ export const DeleteSignatureCertificateMetadata: MessageFns<DeleteSignatureCerti
     object: I,
   ): DeleteSignatureCertificateMetadata {
     const message = createBaseDeleteSignatureCertificateMetadata();
+    message.signatureCertificateId = object.signatureCertificateId ?? "";
+    return message;
+  },
+};
+
+function createBaseUploadSignatureCertificateRequest(): UploadSignatureCertificateRequest {
+  return { applicationId: "", type: SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED, content: "" };
+}
+
+export const UploadSignatureCertificateRequest: MessageFns<UploadSignatureCertificateRequest> = {
+  encode(message: UploadSignatureCertificateRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.applicationId !== "") {
+      writer.uint32(10).string(message.applicationId);
+    }
+    if (message.type !== SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED) {
+      writer.uint32(16).int32(signatureCertificateTypeToNumber(message.type));
+    }
+    if (message.content !== "") {
+      writer.uint32(26).string(message.content);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UploadSignatureCertificateRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUploadSignatureCertificateRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.applicationId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.type = signatureCertificateTypeFromJSON(reader.int32());
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.content = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<UploadSignatureCertificateRequest>, I>>(
+    base?: I,
+  ): UploadSignatureCertificateRequest {
+    return UploadSignatureCertificateRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UploadSignatureCertificateRequest>, I>>(
+    object: I,
+  ): UploadSignatureCertificateRequest {
+    const message = createBaseUploadSignatureCertificateRequest();
+    message.applicationId = object.applicationId ?? "";
+    message.type = object.type ?? SignatureCertificateType.SIGNATURE_CERTIFICATE_TYPE_UNSPECIFIED;
+    message.content = object.content ?? "";
+    return message;
+  },
+};
+
+function createBaseUploadSignatureCertificateMetadata(): UploadSignatureCertificateMetadata {
+  return { signatureCertificateId: "" };
+}
+
+export const UploadSignatureCertificateMetadata: MessageFns<UploadSignatureCertificateMetadata> = {
+  encode(message: UploadSignatureCertificateMetadata, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.signatureCertificateId !== "") {
+      writer.uint32(10).string(message.signatureCertificateId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UploadSignatureCertificateMetadata {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUploadSignatureCertificateMetadata();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.signatureCertificateId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<UploadSignatureCertificateMetadata>, I>>(
+    base?: I,
+  ): UploadSignatureCertificateMetadata {
+    return UploadSignatureCertificateMetadata.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UploadSignatureCertificateMetadata>, I>>(
+    object: I,
+  ): UploadSignatureCertificateMetadata {
+    const message = createBaseUploadSignatureCertificateMetadata();
     message.signatureCertificateId = object.signatureCertificateId ?? "";
     return message;
   },
@@ -1448,6 +1679,169 @@ export const SignatureCertificateServiceDefinition = {
         },
       },
     },
+    /**
+     * Uploads a service provider certificate for encrypting SAML responses.
+     * For SIGN_RESPONSE, use [SignatureCertificateService.Create].
+     */
+    upload: {
+      name: "Upload",
+      requestType: UploadSignatureCertificateRequest as typeof UploadSignatureCertificateRequest,
+      requestStream: false,
+      responseType: Operation as typeof Operation,
+      responseStream: false,
+      options: {
+        _unknownFields: {
+          698674: [
+            new Uint8Array([
+              58,
+              10,
+              34,
+              85,
+              112,
+              108,
+              111,
+              97,
+              100,
+              83,
+              105,
+              103,
+              110,
+              97,
+              116,
+              117,
+              114,
+              101,
+              67,
+              101,
+              114,
+              116,
+              105,
+              102,
+              105,
+              99,
+              97,
+              116,
+              101,
+              77,
+              101,
+              116,
+              97,
+              100,
+              97,
+              116,
+              97,
+              18,
+              20,
+              83,
+              105,
+              103,
+              110,
+              97,
+              116,
+              117,
+              114,
+              101,
+              67,
+              101,
+              114,
+              116,
+              105,
+              102,
+              105,
+              99,
+              97,
+              116,
+              101,
+            ]) as Uint8Array,
+          ],
+          578365826: [
+            new Uint8Array([
+              80,
+              58,
+              1,
+              42,
+              34,
+              75,
+              47,
+              111,
+              114,
+              103,
+              97,
+              110,
+              105,
+              122,
+              97,
+              116,
+              105,
+              111,
+              110,
+              45,
+              109,
+              97,
+              110,
+              97,
+              103,
+              101,
+              114,
+              47,
+              118,
+              49,
+              47,
+              105,
+              100,
+              112,
+              47,
+              97,
+              112,
+              112,
+              108,
+              105,
+              99,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              115,
+              97,
+              109,
+              108,
+              47,
+              115,
+              105,
+              103,
+              110,
+              97,
+              116,
+              117,
+              114,
+              101,
+              45,
+              99,
+              101,
+              114,
+              116,
+              105,
+              102,
+              105,
+              99,
+              97,
+              116,
+              101,
+              115,
+              58,
+              117,
+              112,
+              108,
+              111,
+              97,
+              100,
+            ]) as Uint8Array,
+          ],
+        },
+      },
+    },
   },
 } as const;
 
@@ -1485,6 +1879,7 @@ export declare namespace ListSignatureCertificatesRequest {
     pageSize?: bigint;
     pageToken?: string;
     filter?: string;
+    type?: SignatureCertificateType;
   };
 }
 
@@ -1531,6 +1926,20 @@ export declare namespace DeleteSignatureCertificateRequest {
 }
 
 export declare namespace DeleteSignatureCertificateMetadata {
+  type Input = {
+    signatureCertificateId?: string;
+  };
+}
+
+export declare namespace UploadSignatureCertificateRequest {
+  type Input = {
+    applicationId: string;
+    type: SignatureCertificateType;
+    content: string;
+  };
+}
+
+export declare namespace UploadSignatureCertificateMetadata {
   type Input = {
     signatureCertificateId?: string;
   };

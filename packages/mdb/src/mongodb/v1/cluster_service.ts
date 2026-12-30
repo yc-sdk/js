@@ -1070,6 +1070,20 @@ export interface StepdownHostsMetadata {
   zoneId: string;
 }
 
+export interface PromoteHostsRequest {
+  /** ID of the StoreDoc cluster. */
+  clusterId: string;
+  /** Target hosts for primary promotion. Currently exactly one host is supported. */
+  hostNames: string[];
+}
+
+export interface PromoteHostsMetadata {
+  /** ID of the StoreDoc cluster. */
+  clusterId: string;
+  /** Target hosts for primary promotion. */
+  hostNames: string[];
+}
+
 export interface HostSpec {
   /**
    * ID of the availability zone where the host resides.
@@ -7182,6 +7196,140 @@ export const StepdownHostsMetadata: MessageFns<StepdownHostsMetadata> = {
     message.clusterId = object.clusterId ?? "";
     message.hostNames = object.hostNames?.map((e) => e) || [];
     message.zoneId = object.zoneId ?? "";
+    return message;
+  },
+};
+
+function createBasePromoteHostsRequest(): PromoteHostsRequest {
+  return { clusterId: "", hostNames: [] };
+}
+
+export const PromoteHostsRequest: MessageFns<PromoteHostsRequest> = {
+  encode(message: PromoteHostsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.clusterId !== "") {
+      writer.uint32(10).string(message.clusterId);
+    }
+    for (const v of message.hostNames) {
+      writer.uint32(18).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PromoteHostsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePromoteHostsRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.clusterId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.hostNames.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<PromoteHostsRequest>, I>>(base?: I): PromoteHostsRequest {
+    return PromoteHostsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PromoteHostsRequest>, I>>(object: I): PromoteHostsRequest {
+    const message = createBasePromoteHostsRequest();
+    message.clusterId = object.clusterId ?? "";
+    message.hostNames = object.hostNames?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBasePromoteHostsMetadata(): PromoteHostsMetadata {
+  return { clusterId: "", hostNames: [] };
+}
+
+export const PromoteHostsMetadata: MessageFns<PromoteHostsMetadata> = {
+  encode(message: PromoteHostsMetadata, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.clusterId !== "") {
+      writer.uint32(10).string(message.clusterId);
+    }
+    for (const v of message.hostNames) {
+      writer.uint32(18).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PromoteHostsMetadata {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePromoteHostsMetadata();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.clusterId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.hostNames.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<PromoteHostsMetadata>, I>>(base?: I): PromoteHostsMetadata {
+    return PromoteHostsMetadata.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PromoteHostsMetadata>, I>>(object: I): PromoteHostsMetadata {
+    const message = createBasePromoteHostsMetadata();
+    message.clusterId = object.clusterId ?? "";
+    message.hostNames = object.hostNames?.map((e) => e) || [];
     return message;
   },
 };
@@ -15178,6 +15326,135 @@ export const ClusterServiceDefinition = {
         },
       },
     },
+    /**
+     * Switches primary to the specified hosts.
+     * (-- api-linter: yc::1702::method-verb-prefix=disabled --)
+     */
+    promoteHosts: {
+      name: "PromoteHosts",
+      requestType: PromoteHostsRequest as typeof PromoteHostsRequest,
+      requestStream: false,
+      responseType: Operation as typeof Operation,
+      responseStream: false,
+      options: {
+        _unknownFields: {
+          698674: [
+            new Uint8Array([
+              45,
+              10,
+              20,
+              80,
+              114,
+              111,
+              109,
+              111,
+              116,
+              101,
+              72,
+              111,
+              115,
+              116,
+              115,
+              77,
+              101,
+              116,
+              97,
+              100,
+              97,
+              116,
+              97,
+              18,
+              21,
+              103,
+              111,
+              111,
+              103,
+              108,
+              101,
+              46,
+              112,
+              114,
+              111,
+              116,
+              111,
+              98,
+              117,
+              102,
+              46,
+              69,
+              109,
+              112,
+              116,
+              121,
+            ]) as Uint8Array,
+          ],
+          578365826: [
+            new Uint8Array([
+              59,
+              58,
+              1,
+              42,
+              34,
+              54,
+              47,
+              109,
+              97,
+              110,
+              97,
+              103,
+              101,
+              100,
+              45,
+              109,
+              111,
+              110,
+              103,
+              111,
+              100,
+              98,
+              47,
+              118,
+              49,
+              47,
+              99,
+              108,
+              117,
+              115,
+              116,
+              101,
+              114,
+              115,
+              47,
+              123,
+              99,
+              108,
+              117,
+              115,
+              116,
+              101,
+              114,
+              95,
+              105,
+              100,
+              125,
+              58,
+              112,
+              114,
+              111,
+              109,
+              111,
+              116,
+              101,
+              72,
+              111,
+              115,
+              116,
+              115,
+            ]) as Uint8Array,
+          ],
+        },
+      },
+    },
     /** Retrieves a list of access bindings for the specified StoreDoc cluster. */
     listAccessBindings: {
       name: "ListAccessBindings",
@@ -16207,6 +16484,20 @@ export declare namespace StepdownHostsMetadata {
     clusterId?: string;
     hostNames?: string[];
     zoneId?: string;
+  };
+}
+
+export declare namespace PromoteHostsRequest {
+  type Input = {
+    clusterId: string;
+    hostNames?: string[];
+  };
+}
+
+export declare namespace PromoteHostsMetadata {
+  type Input = {
+    clusterId?: string;
+    hostNames?: string[];
   };
 }
 

@@ -354,6 +354,8 @@ export interface SecuritySettings {
   signatureMode: SecuritySettings_SignatureMode;
   /** ID of the signature certificate to use. */
   signatureCertificateId: string;
+  /** Settings for encrypting responses. */
+  responseEncryption: ResponseEncryption | undefined;
 }
 
 /** Signature modes for SAML messages. */
@@ -412,6 +414,143 @@ export function securitySettings_SignatureModeToNumber(object: SecuritySettings_
     case SecuritySettings_SignatureMode.RESPONSE_AND_ASSERTIONS:
       return 3;
     case SecuritySettings_SignatureMode.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+/** Settings for encrypting assertions in SAML responses. */
+export interface ResponseEncryption {
+  /** Whether to encrypt assertions in SAML responses. Disabled by default. */
+  requireResponseEncryption: boolean;
+  /**
+   * ID of the service provider certificate uploaded for this application with type ENCRYPT_RESPONSE.
+   * Required when encryption is enabled.
+   */
+  encryptionCertificateId: string;
+  /**
+   * Algorithm for encrypting SAML assertions.
+   * Defaults to AES_128_CBC.
+   */
+  dataEncryptionAlgorithm: ResponseEncryption_DataEncryptionAlgorithm;
+  /**
+   * Algorithm for encrypting the data encryption key.
+   * Defaults to RSA_OAEP_SHA1.
+   */
+  keyEncryptionAlgorithm: ResponseEncryption_KeyEncryptionAlgorithm;
+}
+
+/** Algorithms for encrypting SAML assertions. */
+export const ResponseEncryption_DataEncryptionAlgorithm = {
+  /** DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED - The data encryption algorithm is not specified. */
+  DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED: "DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED",
+  /** AES_128_CBC - AES in CBC mode with a 128-bit key. */
+  AES_128_CBC: "AES_128_CBC",
+  /** AES_256_CBC - AES in CBC mode with a 256-bit key. */
+  AES_256_CBC: "AES_256_CBC",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type ResponseEncryption_DataEncryptionAlgorithm =
+  typeof ResponseEncryption_DataEncryptionAlgorithm[keyof typeof ResponseEncryption_DataEncryptionAlgorithm];
+
+export namespace ResponseEncryption_DataEncryptionAlgorithm {
+  export type DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED =
+    typeof ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED;
+  export type AES_128_CBC = typeof ResponseEncryption_DataEncryptionAlgorithm.AES_128_CBC;
+  export type AES_256_CBC = typeof ResponseEncryption_DataEncryptionAlgorithm.AES_256_CBC;
+  export type UNRECOGNIZED = typeof ResponseEncryption_DataEncryptionAlgorithm.UNRECOGNIZED;
+}
+
+export function responseEncryption_DataEncryptionAlgorithmFromJSON(
+  object: any,
+): ResponseEncryption_DataEncryptionAlgorithm {
+  switch (object) {
+    case 0:
+    case "DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED":
+      return ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED;
+    case 1:
+    case "AES_128_CBC":
+      return ResponseEncryption_DataEncryptionAlgorithm.AES_128_CBC;
+    case 2:
+    case "AES_256_CBC":
+      return ResponseEncryption_DataEncryptionAlgorithm.AES_256_CBC;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ResponseEncryption_DataEncryptionAlgorithm.UNRECOGNIZED;
+  }
+}
+
+export function responseEncryption_DataEncryptionAlgorithmToNumber(
+  object: ResponseEncryption_DataEncryptionAlgorithm,
+): number {
+  switch (object) {
+    case ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED:
+      return 0;
+    case ResponseEncryption_DataEncryptionAlgorithm.AES_128_CBC:
+      return 1;
+    case ResponseEncryption_DataEncryptionAlgorithm.AES_256_CBC:
+      return 2;
+    case ResponseEncryption_DataEncryptionAlgorithm.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+/** Algorithms for encrypting the data encryption key. */
+export const ResponseEncryption_KeyEncryptionAlgorithm = {
+  /** KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED - The key encryption algorithm is not specified. */
+  KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED: "KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED",
+  /** RSA_OAEP_SHA1 - RSA-OAEP with SHA-1. */
+  RSA_OAEP_SHA1: "RSA_OAEP_SHA1",
+  /** RSA_OAEP_SHA256 - RSA-OAEP with SHA-256. */
+  RSA_OAEP_SHA256: "RSA_OAEP_SHA256",
+  UNRECOGNIZED: "UNRECOGNIZED",
+} as const;
+
+export type ResponseEncryption_KeyEncryptionAlgorithm =
+  typeof ResponseEncryption_KeyEncryptionAlgorithm[keyof typeof ResponseEncryption_KeyEncryptionAlgorithm];
+
+export namespace ResponseEncryption_KeyEncryptionAlgorithm {
+  export type KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED =
+    typeof ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED;
+  export type RSA_OAEP_SHA1 = typeof ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA1;
+  export type RSA_OAEP_SHA256 = typeof ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA256;
+  export type UNRECOGNIZED = typeof ResponseEncryption_KeyEncryptionAlgorithm.UNRECOGNIZED;
+}
+
+export function responseEncryption_KeyEncryptionAlgorithmFromJSON(
+  object: any,
+): ResponseEncryption_KeyEncryptionAlgorithm {
+  switch (object) {
+    case 0:
+    case "KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED":
+      return ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED;
+    case 1:
+    case "RSA_OAEP_SHA1":
+      return ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA1;
+    case 2:
+    case "RSA_OAEP_SHA256":
+      return ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA256;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ResponseEncryption_KeyEncryptionAlgorithm.UNRECOGNIZED;
+  }
+}
+
+export function responseEncryption_KeyEncryptionAlgorithmToNumber(
+  object: ResponseEncryption_KeyEncryptionAlgorithm,
+): number {
+  switch (object) {
+    case ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED:
+      return 0;
+    case ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA1:
+      return 1;
+    case ResponseEncryption_KeyEncryptionAlgorithm.RSA_OAEP_SHA256:
+      return 2;
+    case ResponseEncryption_KeyEncryptionAlgorithm.UNRECOGNIZED:
     default:
       return -1;
   }
@@ -509,6 +648,16 @@ export interface GroupClaimsSettings {
   groupAttributeName: string;
   /** Source of the group value provided to the application. */
   groupAttributeValue: GroupAttributeValue;
+  /** Mapping of groups to SAML attribute values. */
+  mapping: GroupMappingEntry[];
+}
+
+/** Mapping of a group to SAML attribute values. */
+export interface GroupMappingEntry {
+  /** ID of the group. Subject IDs cannot contain whitespace or colons. */
+  groupId: string;
+  /** Values provided to the application for the group. */
+  outputValues: string[];
 }
 
 function createBaseApplication(): Application {
@@ -1173,7 +1322,11 @@ export const SingleLogoutServiceURL: MessageFns<SingleLogoutServiceURL> = {
 };
 
 function createBaseSecuritySettings(): SecuritySettings {
-  return { signatureMode: SecuritySettings_SignatureMode.SIGNATURE_MODE_UNSPECIFIED, signatureCertificateId: "" };
+  return {
+    signatureMode: SecuritySettings_SignatureMode.SIGNATURE_MODE_UNSPECIFIED,
+    signatureCertificateId: "",
+    responseEncryption: undefined,
+  };
 }
 
 export const SecuritySettings: MessageFns<SecuritySettings> = {
@@ -1183,6 +1336,9 @@ export const SecuritySettings: MessageFns<SecuritySettings> = {
     }
     if (message.signatureCertificateId !== "") {
       writer.uint32(18).string(message.signatureCertificateId);
+    }
+    if (message.responseEncryption !== undefined) {
+      ResponseEncryption.encode(message.responseEncryption, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -1216,6 +1372,14 @@ export const SecuritySettings: MessageFns<SecuritySettings> = {
             message.signatureCertificateId = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.responseEncryption = ResponseEncryption.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1235,6 +1399,112 @@ export const SecuritySettings: MessageFns<SecuritySettings> = {
     const message = createBaseSecuritySettings();
     message.signatureMode = object.signatureMode ?? SecuritySettings_SignatureMode.SIGNATURE_MODE_UNSPECIFIED;
     message.signatureCertificateId = object.signatureCertificateId ?? "";
+    message.responseEncryption = (object.responseEncryption !== undefined && object.responseEncryption !== null)
+      ? ResponseEncryption.fromPartial(object.responseEncryption)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseResponseEncryption(): ResponseEncryption {
+  return {
+    requireResponseEncryption: false,
+    encryptionCertificateId: "",
+    dataEncryptionAlgorithm: ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED,
+    keyEncryptionAlgorithm: ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED,
+  };
+}
+
+export const ResponseEncryption: MessageFns<ResponseEncryption> = {
+  encode(message: ResponseEncryption, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.requireResponseEncryption !== false) {
+      writer.uint32(8).bool(message.requireResponseEncryption);
+    }
+    if (message.encryptionCertificateId !== "") {
+      writer.uint32(18).string(message.encryptionCertificateId);
+    }
+    if (
+      message.dataEncryptionAlgorithm !==
+        ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED
+    ) {
+      writer.uint32(24).int32(responseEncryption_DataEncryptionAlgorithmToNumber(message.dataEncryptionAlgorithm));
+    }
+    if (
+      message.keyEncryptionAlgorithm !== ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED
+    ) {
+      writer.uint32(32).int32(responseEncryption_KeyEncryptionAlgorithmToNumber(message.keyEncryptionAlgorithm));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ResponseEncryption {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseResponseEncryption();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.requireResponseEncryption = reader.bool();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.encryptionCertificateId = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.dataEncryptionAlgorithm = responseEncryption_DataEncryptionAlgorithmFromJSON(reader.int32());
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.keyEncryptionAlgorithm = responseEncryption_KeyEncryptionAlgorithmFromJSON(reader.int32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<ResponseEncryption>, I>>(base?: I): ResponseEncryption {
+    return ResponseEncryption.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ResponseEncryption>, I>>(object: I): ResponseEncryption {
+    const message = createBaseResponseEncryption();
+    message.requireResponseEncryption = object.requireResponseEncryption ?? false;
+    message.encryptionCertificateId = object.encryptionCertificateId ?? "";
+    message.dataEncryptionAlgorithm = object.dataEncryptionAlgorithm ??
+      ResponseEncryption_DataEncryptionAlgorithm.DATA_ENCRYPTION_ALGORITHM_UNSPECIFIED;
+    message.keyEncryptionAlgorithm = object.keyEncryptionAlgorithm ??
+      ResponseEncryption_KeyEncryptionAlgorithm.KEY_ENCRYPTION_ALGORITHM_UNSPECIFIED;
     return message;
   },
 };
@@ -1447,6 +1717,7 @@ function createBaseGroupClaimsSettings(): GroupClaimsSettings {
     groupDistributionType: GroupDistributionType.GROUP_DISTRIBUTION_TYPE_UNSPECIFIED,
     groupAttributeName: "",
     groupAttributeValue: GroupAttributeValue.GROUP_ATTRIBUTE_VALUE_UNSPECIFIED,
+    mapping: [],
   };
 }
 
@@ -1460,6 +1731,9 @@ export const GroupClaimsSettings: MessageFns<GroupClaimsSettings> = {
     }
     if (message.groupAttributeValue !== GroupAttributeValue.GROUP_ATTRIBUTE_VALUE_UNSPECIFIED) {
       writer.uint32(24).int32(groupAttributeValueToNumber(message.groupAttributeValue));
+    }
+    for (const v of message.mapping) {
+      GroupMappingEntry.encode(v!, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -1501,6 +1775,14 @@ export const GroupClaimsSettings: MessageFns<GroupClaimsSettings> = {
             message.groupAttributeValue = groupAttributeValueFromJSON(reader.int32());
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.mapping.push(GroupMappingEntry.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1522,6 +1804,74 @@ export const GroupClaimsSettings: MessageFns<GroupClaimsSettings> = {
       GroupDistributionType.GROUP_DISTRIBUTION_TYPE_UNSPECIFIED;
     message.groupAttributeName = object.groupAttributeName ?? "";
     message.groupAttributeValue = object.groupAttributeValue ?? GroupAttributeValue.GROUP_ATTRIBUTE_VALUE_UNSPECIFIED;
+    message.mapping = object.mapping?.map((e) => GroupMappingEntry.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseGroupMappingEntry(): GroupMappingEntry {
+  return { groupId: "", outputValues: [] };
+}
+
+export const GroupMappingEntry: MessageFns<GroupMappingEntry> = {
+  encode(message: GroupMappingEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.groupId !== "") {
+      writer.uint32(10).string(message.groupId);
+    }
+    for (const v of message.outputValues) {
+      writer.uint32(18).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GroupMappingEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupMappingEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.groupId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.outputValues.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  create<I extends Exact<DeepPartial<GroupMappingEntry>, I>>(base?: I): GroupMappingEntry {
+    return GroupMappingEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GroupMappingEntry>, I>>(object: I): GroupMappingEntry {
+    const message = createBaseGroupMappingEntry();
+    message.groupId = object.groupId ?? "";
+    message.outputValues = object.outputValues?.map((e) => e) || [];
     return message;
   },
 };
@@ -1617,6 +1967,16 @@ export declare namespace SecuritySettings {
   type Input = {
     signatureMode?: SecuritySettings_SignatureMode;
     signatureCertificateId?: string;
+    responseEncryption?: ResponseEncryption.Input;
+  };
+}
+
+export declare namespace ResponseEncryption {
+  type Input = {
+    requireResponseEncryption?: boolean;
+    encryptionCertificateId?: string;
+    dataEncryptionAlgorithm?: ResponseEncryption_DataEncryptionAlgorithm;
+    keyEncryptionAlgorithm?: ResponseEncryption_KeyEncryptionAlgorithm;
   };
 }
 
@@ -1646,5 +2006,13 @@ export declare namespace GroupClaimsSettings {
     groupDistributionType?: GroupDistributionType;
     groupAttributeName?: string;
     groupAttributeValue?: GroupAttributeValue;
+    mapping?: GroupMappingEntry.Input[];
+  };
+}
+
+export declare namespace GroupMappingEntry {
+  type Input = {
+    groupId: string;
+    outputValues?: string[];
   };
 }

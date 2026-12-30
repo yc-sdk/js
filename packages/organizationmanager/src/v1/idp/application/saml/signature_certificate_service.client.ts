@@ -3,7 +3,7 @@
 
 import { type CallOptions, YcClient, type YcOperation, type YcSdk } from '@yc-sdk/core';
 import { SignatureCertificate } from './signature_certificate.js';
-import { CreateSignatureCertificateMetadata, CreateSignatureCertificateRequest, DeleteSignatureCertificateMetadata, DeleteSignatureCertificateRequest, GetSignatureCertificateRequest, ListSignatureCertificatesRequest, ListSignatureCertificatesResponse, SignatureCertificateServiceDefinition, UpdateSignatureCertificateMetadata, UpdateSignatureCertificateRequest } from './signature_certificate_service.js';
+import { CreateSignatureCertificateMetadata, CreateSignatureCertificateRequest, DeleteSignatureCertificateMetadata, DeleteSignatureCertificateRequest, GetSignatureCertificateRequest, ListSignatureCertificatesRequest, ListSignatureCertificatesResponse, SignatureCertificateServiceDefinition, UpdateSignatureCertificateMetadata, UpdateSignatureCertificateRequest, UploadSignatureCertificateMetadata, UploadSignatureCertificateRequest } from './signature_certificate_service.js';
 
 /**
  * A set of methods for managing signature certificates for SAML applications.
@@ -57,5 +57,13 @@ export class SignatureCertificateClient extends YcClient {
    */
   delete(request: DeleteSignatureCertificateRequest.Input, options?: CallOptions): Promise<YcOperation<DeleteSignatureCertificateMetadata, void>> {
     return this.operation(SignatureCertificateServiceDefinition.methods.delete, request, options, { metadata: DeleteSignatureCertificateMetadata });
+  }
+
+  /**
+   * Uploads a service provider certificate for encrypting SAML responses.
+   * For SIGN_RESPONSE, use [SignatureCertificateService.Create].
+   */
+  upload(request: UploadSignatureCertificateRequest.Input, options?: CallOptions): Promise<YcOperation<UploadSignatureCertificateMetadata, SignatureCertificate>> {
+    return this.operation(SignatureCertificateServiceDefinition.methods.upload, request, options, { metadata: UploadSignatureCertificateMetadata, response: SignatureCertificate });
   }
 }
