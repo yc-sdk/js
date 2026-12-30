@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { type FileRegistry, fromBinary } from '@bufbuild/protobuf';
 import * as grpc from '@grpc/grpc-js';
 import { buildCloudapi, loadRegistry } from './buf.js';
+import { download } from './download.js';
 import {
   buildEndpointData,
   cloudServices,
@@ -33,10 +34,8 @@ try {
   const previous: Harvested = JSON.parse(readFileSync(file, 'utf8'));
   const creds = grpc.credentials.createSsl();
 
-  const res = await fetch(GO_MAP);
-  if (!res.ok) throw new Error(`${GO_MAP}: HTTP ${res.status}`);
   const harvested: Harvested = {
-    map: parseGoMap(await res.text()),
+    map: parseGoMap(await download(GO_MAP)),
     snapshot: await listEndpoints(registry, creds),
   };
   writeFileSync(file, toJson(harvested));
